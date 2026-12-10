@@ -354,3 +354,63 @@ body:has(header.sticky) .bgt-suite-bar {
   color: #fff !important;
 }
 .bgt-hbtn:active { transform: scale(0.96); }
+
+.bgt-app-header-inner {
+  display: flex !important;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.bgt-hbtn, .bgt-hbtn * {
+  font-family: system-ui, -apple-system, sans-serif !important;
+}
+.bgt-hbtn .fa, .bgt-hbtn [class*="fa-"] { display: none !important; }
+
+/* UNIFIED HEADER v2 */
+.bgt-app-header {
+  background: rgba(10, 16, 28, 0.96) !important;
+  backdrop-filter: blur(16px) !important;
+  border-bottom: 1px solid rgba(255,255,255,0.12) !important;
+  padding: 8px 10px !important;
+  padding-top: max(8px, env(safe-area-inset-top, 0px)) !important;
+}
+.bgt-app-header-inner {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  flex-wrap: wrap !important;
+  max-width: 520px;
+  margin: 0 auto;
+}
+.bgt-app-header-title { flex: 1; min-width: 80px; }
+.bgt-app-header-title strong {
+  display: block; font-size: 14px; font-weight: 900; color: #f8fafc !important;
+}
+.bgt-app-header-title span {
+  font-size: 11px; font-weight: 700; color: #94a3b8 !important;
+}
+.bgt-hbtn {
+  min-height: 40px !important;
+  min-width: 40px !important;
+  padding: 0 12px !important;
+  border-radius: 12px !important;
+  border: 1px solid rgba(255,255,255,0.14) !important;
+  background: rgba(255,255,255,0.1) !important;
+  color: #f1f5f9 !important;
+  font-weight: 800 !important;
+  font-size: 13px !important;
+  font-family: system-ui, -apple-system, sans-serif !important;
+  cursor: pointer !important;
+  box-shadow: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+.bgt-hbtn-accent {
+  background: linear-gradient(145deg, var(--accent, #22c55e), color-mix(in srgb, var(--accent, #22c55e) 65%, #000)) !important;
+  border-color: transparent !important;
+  color: #fff !important;
+}
+.bgt-hbtn .fa, .bgt-hbtn i[class*="fa-"] { display: none !important; }
+/* hide leftover top-header if any */
+.top-header { display: none !important; }

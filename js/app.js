@@ -128,17 +128,33 @@
   };
 
   BGT.closeCompanionTo = function (target) {
-    const frame = document.getElementById('companionFrame');
-    if (frame) {
-      try { frame.src = 'about:blank'; } catch (e) {}
-      frame.classList.remove('is-ready');
+    try {
+      const frame = document.getElementById('companionFrame');
+      if (frame) {
+        try { frame.src = 'about:blank'; } catch (e) {}
+        frame.classList.remove('is-ready');
+      }
+      document.body.classList.remove('companion-open');
+      const dest = (target && target !== 'companion') ? target : 'home';
+      BGT._activeCompanion = null;
+      BGT._companionReturnTo = null;
+      BGT._currentScreen = dest;
+      document.querySelectorAll('.screen').forEach(function (s) {
+        s.classList.toggle('active', s.id === 'screen-' + dest || (dest === 'companions' && s.id === 'screen-more'));
+      });
+      if (dest === 'companions') {
+        BGT.go('companions');
+        return;
+      }
+      if (dest === 'home') BGT.renderHome();
+      if (dest === 'log') BGT.renderLog();
+      if (dest === 'more') BGT.renderMore();
+      if (typeof BGT.renderBottomNav === 'function') BGT.renderBottomNav();
+      window.scrollTo(0, 0);
+    } catch (err) {
+      console.error('closeCompanionTo', err);
+      try { BGT.go('home'); } catch (e2) {}
     }
-    document.body.classList.remove('companion-open');
-    BGT._activeCompanion = null;
-    const dest = target || BGT._companionReturnTo || 'home';
-    BGT._companionReturnTo = null;
-    if (dest === 'companion') BGT.go('home');
-    else BGT.go(dest);
   };
 
   BGT.closeCompanion = function () {
@@ -2354,6 +2370,18 @@ document.addEventListener('DOMContentLoaded', function () {
     BGT.renderCompanionList();
     BGT._currentScreen = 'home';
     if (typeof BGT.renderBottomNav === 'function') BGT.renderBottomNav();
+    
+    var homeBtn = document.getElementById('companionHomeBtn');
+    var logBtn = document.getElementById('companionLogBtn');
+    if (homeBtn) homeBtn.addEventListener('click', function (e) {
+      e.preventDefault();
+      BGT.closeCompanionTo('home');
+    });
+    if (logBtn) logBtn.addEventListener('click', function (e) {
+      e.preventDefault();
+      BGT.logFromCompanion();
+    });
+
     BGT.go('home');
     BGT.runSplash();
   });

@@ -291,27 +291,15 @@ button:focus-visible, a:focus-visible, select:focus-visible {
 <body>
 
 <!-- Постоянен хедър с бутони -->
-<div class="top-header">
-    <div class="nav-btns">
-        <button type="button" class="nav-btn home-btn" onclick="goHome()" title="Начало">
-            <i class="fa-solid fa-house"></i>
-        </button>
-        <button type="button" class="nav-btn back-btn" onclick="goBackStep()" title="Назад">
-            <i class="fa-solid fa-arrow-left"></i>
-        </button>
-        <a href="#" onclick="goToTracker();return false;" class="nav-btn tracker-btn" title="Към Board Game Tracker">
-            <i class="fa-solid fa-flag-checkered"></i>
-        </a>
-    </div>
-    <div class="title-area">
-        <div class="logo-icon"><i class="fa-solid fa-chess-rook"></i></div>
-        <div>
-            <div class="title-mini">BURGUNDY</div>
-            <div class="title-sub">Companion</div>
-        </div>
-    </div>
-</div>
-
+    <header class="bgt-app-header sticky top-0 z-50 shrink-0">
+      <div class="bgt-app-header-inner">
+        <button type="button" class="bgt-hbtn" onclick="goBackStep()">←</button>
+        <div class="bgt-app-header-title"><strong>Castles</strong><span>Companion</span></div>
+        <button type="button" class="bgt-hbtn" onclick="(function(){ try { typeof goHome==='function'?goHome():null; } catch(e) {} })()">⌂</button>
+        <button type="button" class="bgt-hbtn bgt-hbtn-accent" onclick="logToTracker()">Запис</button>
+        <button type="button" class="bgt-hbtn bgt-hbtn-accent" onclick="goToTracker()">Начало</button>
+      </div>
+    </header>
 <div class="container">
     <!-- ЕКРАН 1: Начален -->
     <div id="home-screen" class="screen active">
@@ -632,60 +620,7 @@ function showToast(msg){
 </script>
 
 
-<script>
-(function(){
-  function enhance(){
-    document.documentElement.classList.add('comp-ready');
-    var sels = [
-      '.grid', '[class*="grid-cols"]', '.cards', '.tile-list',
-      '#routes', '#spirits', '.spirit-grid', '.meeple-grid'
-    ];
-    sels.forEach(function(sel){
-      document.querySelectorAll(sel).forEach(function(el){
-        if(el.children && el.children.length > 1 && el.children.length < 40){
-          el.classList.add('comp-stagger');
-        }
-      });
-    });
-  }
-  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', enhance);
-  else enhance();
-})();
-</script>
-
-
-<script>
-(function(){
-  window.currentLang = (function(){ try { return localStorage.getItem('bgCompanionLang') || 'bg'; } catch(e){ return 'bg'; } })();
-  window.toggleLanguage = function(){
-    window.currentLang = window.currentLang === 'bg' ? 'en' : 'bg';
-    try { localStorage.setItem('bgCompanionLang', window.currentLang); } catch(e){}
-    var el = document.getElementById('lang-btn-text');
-    if(el) el.textContent = window.currentLang.toUpperCase();
-    document.documentElement.lang = window.currentLang;
-    // lightweight label swap for data-i18n-bg / data-i18n-en
-    document.querySelectorAll('[data-i18n-bg]').forEach(function(node){
-      var bg = node.getAttribute('data-i18n-bg');
-      var en = node.getAttribute('data-i18n-en') || bg;
-      node.textContent = window.currentLang === 'en' ? en : bg;
-    });
-  };
-  if(!document.getElementById('suite-chrome')){
-    var bar = document.createElement('div');
-    bar.id = 'suite-chrome';
-    bar.style.cssText = 'position:fixed;bottom:calc(12px + env(safe-area-inset-bottom));right:12px;z-index:9999;display:flex;gap:8px;';
-    bar.innerHTML = '<a href="#" onclick="goToTracker();return false;" style="padding:10px 12px;border-radius:14px;background:rgba(15,18,32,.92);color:#fff;text-decoration:none;font:800 12px/1 system-ui;border:1px solid rgba(255,255,255,.12)">📝 Log</a>'+
-      '<a href="#" onclick="goToTracker();return false;" style="padding:10px 12px;border-radius:14px;background:rgba(15,18,32,.92);color:#fff;text-decoration:none;font:800 12px/1 system-ui;border:1px solid rgba(255,255,255,.12)">🎲 Rand</a>'+
-      '<button type="button" onclick="toggleLanguage()" style="padding:10px 12px;border-radius:14px;background:rgba(15,18,32,.92);color:#fcd34d;font:800 12px/1 system-ui;border:1px solid rgba(255,255,255,.12)">🌐 <span id="lang-btn-text">BG</span></button>';
-    document.body.appendChild(bar);
-    try {
-      var l = localStorage.getItem('bgCompanionLang') || 'bg';
-      var el = document.getElementById('lang-btn-text');
-      if(el) el.textContent = l.toUpperCase();
-    } catch(e){}
-  }
-})();
-</script>
+<!-- suite-chrome removed -->
 
 <script>
 function goToTracker() {
@@ -699,6 +634,37 @@ function goToTracker() {
     location.href = '../../index.html';
   }
 }
+    function logToTracker() {
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: 'bgt-companion', event: 'log', game: 'Castles of Burgundy' }, '*');
+          return;
+        }
+      } catch (e) {}
+      goToTracker();
+    }
+
+</script>
+
+<script>
+window.goToTracker = function () {
+  try {
+    if (window.parent && window.parent !== window) {
+      parent.postMessage({ type: 'bgt-companion', event: 'home' }, '*');
+      return;
+    }
+  } catch (e) {}
+  try { location.href = '../../index.html'; } catch (e2) {}
+};
+window.logToTracker = function () {
+  try {
+    if (window.parent && window.parent !== window) {
+      parent.postMessage({ type: 'bgt-companion', event: 'log', game: 'Castles of Burgundy' }, '*');
+      return;
+    }
+  } catch (e) {}
+  window.goToTracker();
+};
 </script>
 </body>
 </html>

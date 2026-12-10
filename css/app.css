@@ -1766,3 +1766,29 @@ html[data-theme="w98"] .chip.active {
   width: 14px; height: 14px; border-radius: 4px;
   border: 1px solid rgba(0,0,0,.15);
 }
+
+/* Host bar must stay clickable above iframe */
+.companion-host-bar {
+  position: relative;
+  z-index: 20 !important;
+  display: flex !important;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  background: var(--bg1) !important;
+  border-bottom: 1px solid var(--border);
+  pointer-events: auto !important;
+}
+.companion-host-bar .btn,
+.companion-host-bar button {
+  pointer-events: auto !important;
+  position: relative;
+  z-index: 21;
+  min-height: 44px;
+  padding: 0 16px;
+  font-weight: 800;
+  border-radius: 12px;
+}
+body.companion-open .bottom-nav {
+  display: none !important;
+}

@@ -157,29 +157,16 @@ button:focus-visible, a:focus-visible, select:focus-visible {
   <div class="app-shell w-full sm:max-w-xl bg-darkbg sm:bg-surface/90 sm:border sm:border-green-500/25 sm:rounded-3xl sm:shadow-2xl h-[100dvh] sm:h-[min(92vh,920px)] max-h-[100dvh] flex flex-col relative overflow-hidden">
 
   <!-- Header -->
-  <header class="bg-surface/95 backdrop-blur-md border-b border-gray-800 px-4 py-3 flex items-center justify-between sticky top-0 z-50 pt-[max(0px,env(safe-area-inset-top))] shadow-lg shrink-0">
-    <div class="flex items-center space-x-3">
-      <div class="flex items-center space-x-1.5 mr-2 border-r border-gray-700 pr-3">
-        <button onclick="navigateTo('ModeSelectScreen')" title="Начало" class="bg-surfaceContainer hover:bg-gray-700 text-white p-2 rounded-xl text-sm font-medium flex items-center justify-center transition border border-gray-700">
-          <i class="fa-solid fa-house text-green-500"></i>
-        </button>
-        <button onclick="goBackStep()" title="Назад" class="bg-surfaceContainer hover:bg-gray-700 text-white p-2 rounded-xl text-sm font-medium flex items-center justify-center transition border border-gray-700">
-          <i class="fa-solid fa-arrow-left text-blue-400"></i>
-        </button>
-        <button onclick="goToTracker()" title="Към тракера" class="bg-surfaceContainer hover:bg-gray-700 text-white p-2 rounded-xl text-sm font-medium flex items-center justify-center transition border border-gray-700">
-          <i class="fa-solid fa-flag-checkered text-green-400"></i>
-        </button>
+      <header class="bgt-app-header sticky top-0 z-50 shrink-0">
+      <div class="bgt-app-header-inner">
+        <button type="button" class="bgt-hbtn" onclick="goBackStep()">←</button>
+        <div class="bgt-app-header-title"><strong>Carcassonne</strong><span>Companion</span></div>
+        <button type="button" class="bgt-hbtn" onclick="(function(){ try { navigateTo('ModeSelectScreen'); } catch(e) {} })()">⌂</button>
+        <button type="button" class="bgt-hbtn bgt-hbtn-accent" onclick="logToTracker()">Запис</button>
+        <button type="button" class="bgt-hbtn bgt-hbtn-accent" onclick="goToTracker()">Начало</button>
       </div>
+    </header>
 
-      <div class="bg-green-700 p-2 rounded-lg text-white font-bold text-lg flex items-center justify-center w-10 h-10 shadow-lg shadow-green-900/30">
-        <i class="fa-solid fa-chess-pawn"></i>
-      </div>
-      <div>
-        <h1 class="font-bold text-lg sm:text-xl tracking-tight text-white">CARCASSONNE</h1>
-        <p class="text-xs text-gray-400">Companion Assistant</p>
-      </div>
-    </div>
-  </header>
 
   <!-- Main Container -->
   <main id="app-container" class="flex-1 w-full overflow-y-auto overscroll-contain p-4 sm:p-5 pb-28"></main>
@@ -273,6 +260,16 @@ button:focus-visible, a:focus-visible, select:focus-visible {
         location.href = '../../index.html';
       }
     }
+    function logToTracker() {
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: 'bgt-companion', event: 'log', game: 'Каркасон' }, '*');
+          return;
+        }
+      } catch (e) {}
+      goToTracker();
+    }
+
 
     function showToast(message) {
       const container = document.getElementById('toast-container');
@@ -937,5 +934,26 @@ button:focus-visible, a:focus-visible, select:focus-visible {
 </script>
 
 
+
+<script>
+window.goToTracker = function () {
+  try {
+    if (window.parent && window.parent !== window) {
+      parent.postMessage({ type: 'bgt-companion', event: 'home' }, '*');
+      return;
+    }
+  } catch (e) {}
+  try { location.href = '../../index.html'; } catch (e2) {}
+};
+window.logToTracker = function () {
+  try {
+    if (window.parent && window.parent !== window) {
+      parent.postMessage({ type: 'bgt-companion', event: 'log', game: 'Каркасон' }, '*');
+      return;
+    }
+  } catch (e) {}
+  window.goToTracker();
+};
+</script>
 </body>
 </html>
