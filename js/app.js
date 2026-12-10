@@ -33,65 +33,111 @@
   };
 
 
-  BGT.setNavMode = function (mode) {
-    const allowed = { full: 1, compactPlay: 1, compactLog: 1 };
-    BGT.state.navMode = allowed[mode] ? mode : 'compactPlay';
+
+  BGT.NAV_ITEMS = {
+    home: { id: 'home', label: 'Начало', icon: './icons/nav-home.svg' },
+    random: { id: 'random', label: 'Рандом', icon: './icons/nav-dice.svg' },
+    log: { id: 'log', label: 'Запис', icon: './icons/nav-log.svg' },
+    stats: { id: 'stats', label: 'Стат.', icon: './icons/nav-stats.svg' },
+    more: { id: 'more', label: 'Още', icon: './icons/nav-settings.svg' },
+    library: { id: 'library', label: 'Игри', icon: './icons/nav-shelf.svg' }
+  };
+
+  BGT.getNavSlots = function () {
+    const count = Math.min(5, Math.max(1, Number(BGT.state.navCount) || 3));
+    let slots = (BGT.state.navSlots || []).slice();
+    const defaults = ['random', 'home', 'stats', 'log', 'more'];
+    while (slots.length < 5) slots.push(defaults[slots.length] || 'home');
+    return slots.slice(0, count);
+  };
+
+  BGT.setNavStyle = function (style) {
+    BGT.state.navStyle = style === 'float' ? 'float' : 'bar';
     BGT.persistLocal();
     BGT.renderBottomNav();
-    BGT.applyNavChrome();
-    BGT.toast('Лентата е обновена', 'info');
+    BGT.renderNavEditor();
+  };
+
+  BGT.setNavCount = function (n) {
+    n = Number(n);
+    if ([1, 3, 5].indexOf(n) === -1) n = 3;
+    BGT.state.navCount = n;
+    BGT.persistLocal();
+    BGT.renderBottomNav();
+    BGT.renderNavEditor();
+  };
+
+  BGT.setNavSlot = function (index, value) {
+    const slots = (BGT.state.navSlots || ['random', 'home', 'stats', 'log', 'more']).slice();
+    while (slots.length < 5) slots.push('home');
+    slots[index] = value;
+    BGT.state.navSlots = slots;
+    BGT.persistLocal();
+    BGT.renderBottomNav();
+    BGT.renderNavEditor();
+  };
+
+  BGT.renderNavEditor = function () {
+    const box = document.getElementById('navSlotEditor');
+    if (!box) return;
+    const count = Math.min(5, Math.max(1, Number(BGT.state.navCount) || 3));
+    const slots = BGT.getNavSlots();
+    const keys = Object.keys(BGT.NAV_ITEMS);
+    box.innerHTML = slots.map(function (cur, i) {
+      const opts = keys.map(function (k) {
+        const it = BGT.NAV_ITEMS[k];
+        return '<option value="' + k + '"' + (k === cur ? ' selected' : '') + '>' + it.label + '</option>';
+      }).join('');
+      return '<div class="nav-slot-row"><span class="nav-slot-i">' + (i + 1) + '</span>' +
+        '<select onchange="BGT.setNavSlot(' + i + ', this.value)">' + opts + '</select></div>';
+    }).join('');
+
+    document.querySelectorAll('[data-nav-style]').forEach(function (b) {
+      b.classList.toggle('active', b.dataset.navStyle === (BGT.state.navStyle || 'bar'));
+    });
+    document.querySelectorAll('[data-nav-count]').forEach(function (b) {
+      b.classList.toggle('active', Number(b.dataset.navCount) === count);
+    });
   };
 
   BGT.applyNavChrome = function () {
-    const mode = BGT.state.navMode || 'compactPlay';
+    const slots = BGT.getNavSlots();
+    const hasMore = slots.indexOf('more') !== -1;
     const menu = document.getElementById('topMenuBtn');
-    if (menu) {
-      /* show burger when More is not in the bar */
-      menu.classList.toggle('hidden', mode === 'full');
-    }
+    if (menu) menu.classList.toggle('hidden', hasMore);
     const nav = document.getElementById('bottomNav');
     if (nav) {
-      nav.classList.toggle('nav-compact', mode !== 'full');
-      nav.classList.toggle('nav-full', mode === 'full');
+      const style = BGT.state.navStyle || 'bar';
+      const count = slots.length;
+      nav.classList.toggle('nav-float', style === 'float');
+      nav.classList.toggle('nav-bar', style !== 'float');
+      nav.dataset.count = String(count);
+      nav.style.gridTemplateColumns = 'repeat(' + count + ', 1fr)';
     }
   };
 
   BGT.renderBottomNav = function () {
     const nav = document.getElementById('bottomNav');
     if (!nav) return;
-    const mode = BGT.state.navMode || 'compactPlay';
+    const slots = BGT.getNavSlots();
     const cur = BGT._currentScreen || 'home';
-    const items = {
-      home: { id: 'home', label: 'Начало', icon: './icons/nav-home.svg' },
-      random: { id: 'random', label: 'Рандом', icon: './icons/nav-dice.svg' },
-      log: { id: 'log', label: 'Запис', icon: './icons/nav-log.svg', main: true },
-      stats: { id: 'stats', label: 'Стат.', icon: './icons/nav-stats.svg' },
-      more: { id: 'more', label: 'Още', icon: './icons/nav-settings.svg' }
-    };
-    let order;
-    if (mode === 'full') order = ['home', 'random', 'log', 'stats', 'more'];
-    else if (mode === 'compactLog') order = ['log', 'home', 'stats'];
-    else order = ['random', 'home', 'stats']; /* compactPlay default */
+    const style = BGT.state.navStyle || 'bar';
+    const count = slots.length;
+    const mid = Math.floor(count / 2);
 
-    nav.innerHTML = order.map(function (key) {
-      const it = items[key];
+    nav.innerHTML = slots.map(function (key, i) {
+      const it = BGT.NAV_ITEMS[key] || BGT.NAV_ITEMS.home;
       const active = cur === it.id ? ' active' : '';
-      const main = (it.main || it.id === 'home') && mode !== 'full' ? ' nav-center' : '';
-      const mainFull = it.main && mode === 'full' ? ' nav-log-main' : '';
-      if (it.main && mode === 'full') {
-        return '<button type="button" data-nav="' + it.id + '" class="' + active.trim() + mainFull + '" onclick="BGT.go(\'' + it.id + '\')">' +
+      const isCenter = (count >= 3 && i === mid);
+      if (isCenter && (it.id === 'home' || it.id === 'log')) {
+        return '<button type="button" data-nav="' + it.id + '" class="nav-home-main' + active + '" onclick="BGT.go(\'' + it.id + '\')">' +
           '<span class="nav-log-orb"><img class="icon" src="' + it.icon + '" alt=""></span><span>' + it.label + '</span></button>';
       }
-      if (it.id === 'home' && mode !== 'full') {
-        return '<button type="button" data-nav="home" class="nav-home-main' + active + '" onclick="BGT.go(\'home\')">' +
-          '<span class="nav-log-orb"><img class="icon" src="' + it.icon + '" alt=""></span><span>Начало</span></button>';
-      }
-      return '<button type="button" data-nav="' + it.id + '" class="' + active.trim() + main + '" onclick="BGT.go(\'' + it.id + '\')">' +
+      return '<button type="button" data-nav="' + it.id + '" class="' + active.trim() + '" onclick="BGT.go(\'' + it.id + '\')">' +
         '<img class="icon" src="' + it.icon + '" alt=""><span>' + it.label + '</span></button>';
     }).join('');
     BGT.applyNavChrome();
   };
-
 
   BGT.isGameActive = function (name) {
     const inactive = BGT.state.inactiveGames || [];
@@ -1000,8 +1046,7 @@
     BGT.renderProfileChip();
     BGT.applyAdminUI();
     BGT.renderHomeModeSettings();
-    const navSel = document.getElementById('navModeSelect');
-    if (navSel) navSel.value = BGT.state.navMode || 'compactPlay';
+    if (typeof BGT.renderNavEditor === 'function') BGT.renderNavEditor();
     BGT.applyInteractivePrefs();
   };
 

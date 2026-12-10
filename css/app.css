@@ -323,8 +323,10 @@ img.icon-xl { width: 56px; height: 56px; border-radius: 14px; }
   z-index: 50;
   width: min(460px, calc(100% - 16px));
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 2px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  justify-content: center;
+  justify-items: stretch;
   padding: 8px;
   border-radius: 20px;
   background: rgba(10, 14, 24, 0.94);
@@ -1373,7 +1375,51 @@ html[data-theme="light"] .game-stat-btn {
   color: var(--text);
 }
 .top-menu-btn.hidden { display: none !important; }
-.bottom-nav.nav-compact { justify-content: space-around; }
+.bottom-nav {
+  justify-items: center;
+  justify-content: center;
+}
+.bottom-nav.nav-float {
+  width: auto;
+  max-width: calc(100% - 24px);
+  padding: 10px 14px;
+  gap: 10px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  border-radius: 28px;
+}
+.bottom-nav.nav-float button {
+  min-width: 56px;
+}
+.bottom-nav.nav-float .nav-home-main {
+  transform: translateY(-12px);
+}
+.nav-slot-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.nav-slot-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.nav-slot-row select {
+  flex: 1;
+}
+.nav-slot-i {
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  background: var(--accent-soft, rgba(34,197,94,.15));
+  color: var(--accent-2, #4ade80);
+  font-size: 12px;
+  font-weight: 900;
+  display: grid;
+  place-items: center;
+}
+
 .bottom-nav .nav-home-main {
   transform: translateY(-8px);
 }

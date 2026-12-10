@@ -41,7 +41,15 @@
     interactiveHero: localStorage.getItem('bgInteractiveHero') === '1',
     showSplash: localStorage.getItem('bgShowSplash') !== '0',
     homeCta: localStorage.getItem('bgHomeCta') !== '0',
-    navMode: localStorage.getItem('bgNavMode') || 'compactPlay'
+    navStyle: localStorage.getItem('bgNavStyle') || 'bar',
+    navCount: Number(localStorage.getItem('bgNavCount') || 3) || 3,
+    navSlots: (function () {
+      try {
+        var a = JSON.parse(localStorage.getItem('bgNavSlots') || 'null');
+        if (Array.isArray(a) && a.length) return a;
+      } catch (e) {}
+      return ['random', 'home', 'stats', 'log', 'more'];
+    })()
   };
 
   BGT.persistLocal = function () {
@@ -68,7 +76,9 @@
     localStorage.setItem('bgInteractiveHero', s.interactiveHero ? '1' : '0');
     localStorage.setItem('bgShowSplash', s.showSplash ? '1' : '0');
     localStorage.setItem('bgHomeCta', s.homeCta !== false ? '1' : '0');
-    localStorage.setItem('bgNavMode', s.navMode || 'compactPlay');
+    localStorage.setItem('bgNavStyle', s.navStyle || 'bar');
+    localStorage.setItem('bgNavCount', String(s.navCount || 3));
+    try { localStorage.setItem('bgNavSlots', JSON.stringify(s.navSlots || [])); } catch (e) {}
   };
 
   BGT.ensureLogId = function (log) {
