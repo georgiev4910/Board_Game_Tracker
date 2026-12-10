@@ -146,27 +146,42 @@ button:focus-visible, a:focus-visible, select:focus-visible {
 }
 
 </style>
-
-
-  <link rel="stylesheet" href="../chrome.css">
+<link rel="stylesheet" href="../chrome.css">
   <link rel="stylesheet" href="../suite.css">
-
   <script src="../chrome.js" defer></script>
 </head>
 <body class="bg-darkbg text-gray-100 min-h-screen flex flex-col items-center justify-start selection:bg-red-500 selection:text-white p-0 sm:py-6">
 
   <div class="app-shell w-full sm:max-w-xl bg-darkbg sm:bg-surface/90 sm:border sm:border-red-500/20 sm:rounded-3xl sm:shadow-2xl h-[100dvh] sm:h-[min(92vh,920px)] max-h-[100dvh] flex flex-col relative overflow-hidden">
 
-      <header class="bgt-app-header sticky top-0 z-50 shrink-0">
-      <div class="bgt-app-header-inner">
-        <button type="button" class="bgt-hbtn" onclick="goBackStep()">←</button>
-        <div class="bgt-app-header-title"><strong>Heat</strong><span>Companion</span></div>
-        <button type="button" class="bgt-hbtn" onclick="(function(){ try { navigateTo('GameModeScreen'); } catch(e) {} })()">⌂</button>
-        <button type="button" class="bgt-hbtn bgt-hbtn-accent" onclick="window.logToTracker()">Запис</button>
-        <button type="button" class="bgt-hbtn bgt-hbtn-accent" onclick="window.goToTracker()">Начало</button>
+  <header id="app-header" class="bg-surface/95 backdrop-blur-md border-b border-gray-800 px-4 py-3 flex items-center justify-between sticky top-0 z-50 pt-[max(0px,env(safe-area-inset-top))] shadow-lg shrink-0">
+    <div class="flex items-center space-x-3">
+      <!-- Статични бутони в горната лента -->
+      <div class="flex items-center space-x-1.5 mr-2 border-r border-gray-700 pr-3">
+        <!-- Бутон Начало -->
+        <button onclick="navigateTo('GameModeScreen')" title="Начало" class="bg-surfaceContainer hover:bg-gray-700 text-white p-2 rounded-xl text-sm font-medium flex items-center justify-center transition border border-gray-700">
+          <i class="fa-solid fa-house text-red-500"></i>
+        </button>
+        <!-- Бутон Назад -->
+        <button onclick="goBackStep()" title="Назад" class="bg-surfaceContainer hover:bg-gray-700 text-white p-2 rounded-xl text-sm font-medium flex items-center justify-center transition border border-gray-700">
+          <i class="fa-solid fa-arrow-left text-blue-400"></i>
+        </button>
+        <!-- Бутон Към тракера -->
+        <button onclick="goToTracker()" title="Към тракера" class="bg-surfaceContainer hover:bg-gray-700 text-white p-2 rounded-xl text-sm font-medium flex items-center justify-center transition border border-gray-700">
+          <i class="fa-solid fa-flag-checkered text-green-400"></i>
+        </button>
       </div>
-    </header>
 
+      <div class="bg-red-600 p-2 rounded-lg text-white font-bold text-lg flex items-center justify-center w-10 h-10 shadow-lg shadow-red-600/30">
+        <i class="fa-solid fa-gauge-high"></i>
+      </div>
+      <div>
+        <h1 class="font-bold text-lg sm:text-xl tracking-tight text-white" id="header-title">HEAT: Pedal to the Metal</h1>
+        <p class="text-xs text-gray-400">Companion Assistant</p>
+      </div>
+    </div>
+    <div id="header-actions" class="flex items-center space-x-2"></div>
+  </header>
 
   <main id="app-container" class="flex-1 w-full overflow-y-auto overscroll-contain p-4 sm:p-5 pb-28"></main>
 
@@ -692,9 +707,7 @@ button:focus-visible, a:focus-visible, select:focus-visible {
           return;
         }
       } catch (e) {}
-      try { window.top.location.href = '../../index.html'; } catch (e2) {
-        location.href = '../../index.html';
-      }
+      try { location.href = '../../index.html'; } catch (e2) {}
     }
     function logToTracker() {
       try {
@@ -705,7 +718,6 @@ button:focus-visible, a:focus-visible, select:focus-visible {
       } catch (e) {}
       goToTracker();
     }
-
 
     
     function softRenderApp() {
@@ -1629,44 +1641,7 @@ button:focus-visible, a:focus-visible, select:focus-visible {
 } catch(e){} })();
 </script>
 
-<!-- suite-chrome removed: use chrome.js bar -->
 
-
-
-<script>
-(function () {
-  var EMBED = /(?:\?|&)embed=1(?:&|$)/.test(location.search || '') || (window.parent && window.parent !== window);
-  function gameName() {
-    var m = document.documentElement.getAttribute('data-accent') || '';
-    var map = { everdell: 'Everdell', heat: 'Heat', carcassonne: 'Каркасон', skyteam: 'Sky team', castles: 'Castles of Burgundy', spirit: 'Spirit Island' };
-    return map[m] || document.title || 'Game';
-  }
-  function send(ev, extra) {
-    var payload = Object.assign({ type: 'bgt-companion', event: ev }, extra || {});
-    try {
-      if (window.parent && window.parent !== window) {
-        window.parent.postMessage(payload, '*');
-        return true;
-      }
-    } catch (e) {}
-    return false;
-  }
-  window.goToTracker = function () {
-    if (send('home')) return;
-    // fallback: climb to tracker index
-    var candidates = ['../../index.html', '../index.html', './index.html', '/index.html'];
-    for (var i = 0; i < candidates.length; i++) {
-      try { window.top.location.href = candidates[i]; return; } catch (e) {}
-    }
-  };
-  window.logToTracker = function () {
-    if (send('log', { game: gameName() })) return;
-    window.goToTracker();
-  };
-  // also alias
-  window.goToTrackerHome = window.goToTracker;
-})();
-</script>
 
 </body>
 </html>

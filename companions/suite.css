@@ -428,3 +428,18 @@ body:has(header.sticky) .bgt-suite-bar {
   padding: 8px 10px !important;
   padding-top: max(8px, env(safe-area-inset-top, 0px)) !important;
 }
+
+.bgt-logo {
+  width: 40px; height: 40px;
+  border-radius: 12px;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  flex-shrink: 0;
+  background: linear-gradient(145deg, var(--accent, #22c55e), color-mix(in srgb, var(--accent, #22c55e) 65%, #000));
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--accent, #22c55e) 35%, transparent);
+  display: grid;
+  place-items: center;
+}
+.bgt-logo-mark { font-size: 18px; line-height: 1; }
+.bgt-logo:active { transform: scale(0.96); }

@@ -141,13 +141,18 @@
     bar.innerHTML =
       '<div class="bgt-app-header-inner">' +
         '<button type="button" class="bgt-hbtn" id="bgt-top-back" title="Назад">←</button>' +
-        '<div class="bgt-app-header-title"><strong>' + (meta.title || 'Companion') + '</strong>' +
-          '<span>' + (IS_EMBED ? 'Board Game Suite' : (meta.sub || 'Companion')) + '</span></div>' +
-        '<button type="button" class="bgt-hbtn" id="bgt-top-lang"><span id="bgt-top-lang-label">' +
+        '<button type="button" class="bgt-logo" id="bgt-top-logo" title="Към тракера">' +
+          '<span class="bgt-logo-mark">' + (meta.icon || '🎲') + '</span>' +
+        '</button>' +
+        '<div class="bgt-app-header-title">' +
+          '<strong>' + (meta.title || 'Companion') + '</strong>' +
+          '<span>' + (IS_EMBED ? 'Board Game Suite' : (meta.sub || 'Companion')) + '</span>' +
+        '</div>' +
+        '<button type="button" class="bgt-hbtn" id="bgt-top-lang" title="Език"><span id="bgt-top-lang-label">' +
           getLang().toUpperCase() + '</span></button>' +
         extra +
         '<button type="button" class="bgt-hbtn bgt-hbtn-accent" id="bgt-top-log">Запис</button>' +
-        '<button type="button" class="bgt-hbtn bgt-hbtn-accent" id="bgt-top-home">Начало</button>' +
+        '<button type="button" class="bgt-hbtn bgt-hbtn-accent" id="bgt-top-tracker" title="Към тракера">Тракер</button>' +
       '</div>';
 
     // Prefer insert at top of body / shell
@@ -173,8 +178,11 @@
       });
     }
 
-    var home = document.getElementById('bgt-top-home');
-    if (home) home.addEventListener('click', function () { window.goToTracker(); });
+    var logo = document.getElementById('bgt-top-logo');
+    if (logo) logo.addEventListener('click', function () { window.goToTracker(); });
+
+    var tracker = document.getElementById('bgt-top-tracker');
+    if (tracker) tracker.addEventListener('click', function () { window.goToTracker(); });
 
     var log = document.getElementById('bgt-top-log');
     if (log) log.addEventListener('click', function () { window.logToTracker(); });
