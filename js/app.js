@@ -5,6 +5,20 @@
   /* ---------- Navigation ---------- */
   BGT.go = function (id) {
     if (id === 'shelf') id = 'library';
+    if (id === 'companions') {
+      BGT._currentScreen = 'companions';
+      document.querySelectorAll('.screen').forEach(function (s) {
+        s.classList.toggle('active', s.id === 'screen-more');
+      });
+      if (typeof BGT.renderBottomNav === 'function') BGT.renderBottomNav();
+      document.querySelectorAll('.acc.open').forEach(function (a) { a.classList.remove('open'); });
+      const apps = document.getElementById('accApps');
+      if (apps) apps.classList.add('open');
+      BGT.renderMore();
+      BGT.renderCompanionList();
+      window.scrollTo(0, 0);
+      return;
+    }
     BGT._currentScreen = id;
     document.querySelectorAll('.screen').forEach(function (s) {
       s.classList.toggle('active', s.id === 'screen-' + id);
@@ -18,7 +32,10 @@
     if (id === 'home') BGT.renderHome();
     if (id === 'log') BGT.renderLog();
     if (id === 'stats') BGT.renderStats();
-    if (id === 'more') BGT.renderMore();
+    if (id === 'more') {
+      document.querySelectorAll('.acc.open').forEach(function (a) { a.classList.remove('open'); });
+      BGT.renderMore();
+    }
     if (id === 'random') BGT.renderRandom();
     if (id === 'library') BGT.renderLibrary();
     window.scrollTo(0, 0);
@@ -40,7 +57,8 @@
     log: { id: 'log', label: 'Запис', icon: './icons/nav-log.svg' },
     stats: { id: 'stats', label: 'Стат.', icon: './icons/nav-stats.svg' },
     more: { id: 'more', label: 'Още', icon: './icons/nav-settings.svg' },
-    library: { id: 'library', label: 'Игри', icon: './icons/nav-shelf.svg' }
+    library: { id: 'library', label: 'Игри', icon: './icons/nav-shelf.svg' },
+    companions: { id: 'companions', label: 'Companions', icon: './icons/nav-apps.svg' }
   };
 
   BGT.getNavSlots = function () {

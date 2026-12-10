@@ -216,11 +216,12 @@
 
     <div class="quick-links">
       <button type="button" class="ql" onclick="BGT.go('library')"><img class="icon" src="./icons/nav-shelf.svg" alt=""><span>Игри</span></button>
-      <button type="button" class="ql" onclick="BGT.openLogsSheet()"><img class="icon" src="./icons/nav-log.svg" alt=""><span>История</span></button>
-      <button type="button" class="ql" onclick="BGT.toggleAcc('accApps');BGT.renderCompanionList()"><img class="icon" src="./icons/nav-apps.svg" alt=""><span>Companions</span></button>
+      <button type="button" class="ql" onclick="BGT.go('companions')"><img class="icon" src="./icons/nav-apps.svg" alt=""><span>Companions</span></button>
+      <button type="button" class="ql" onclick="BGT.go('stats')"><img class="icon" src="./icons/nav-stats.svg" alt=""><span>Статистика</span></button>
+      <button type="button" class="ql" onclick="BGT.openLogsSheet()"><img class="icon" src="./icons/nav-log.svg" alt=""><span>История на партии</span></button>
     </div>
 
-    <div class="acc open" id="accAccount">
+    <div class="acc" id="accAccount">
       <button type="button" class="acc-h" onclick="BGT.toggleAcc('accAccount')"><span>Акаунт</span><i>▾</i></button>
       <div class="acc-b">
         <div id="authStatus"></div>

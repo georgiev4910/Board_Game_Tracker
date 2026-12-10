@@ -958,24 +958,30 @@ html[data-theme="light"] .hero-result {
 .acc.open .acc-b { display: block; }
 
 .quick-links {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+  display: flex;
+  flex-direction: column;
   gap: 8px;
-  margin-bottom: 12px;
+  margin-bottom: 14px;
 }
 .ql {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 12px;
-  border-radius: var(--radius-sm);
+  gap: 12px;
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: 14px;
   border: 1px solid var(--border);
   background: var(--card);
   color: var(--text);
   font-weight: 800;
-  font-size: 13px;
+  font-size: 15px;
   cursor: pointer;
+  box-sizing: border-box;
+  min-height: 52px;
+  text-align: left;
 }
+.ql .icon { width: 22px; height: 22px; flex-shrink: 0; }
+.ql span { flex: 1; }
 .ql:active { transform: scale(.98); }
 
 .btn-icon {
