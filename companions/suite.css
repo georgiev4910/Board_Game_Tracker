@@ -414,3 +414,17 @@ body:has(header.sticky) .bgt-suite-bar {
 .bgt-hbtn .fa, .bgt-hbtn i[class*="fa-"] { display: none !important; }
 /* hide leftover top-header if any */
 .top-header { display: none !important; }
+
+/* chrome.js injected bar */
+#bgt-top.bgt-app-header,
+#bgt-top {
+  display: block !important;
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 10000 !important;
+  background: rgba(10, 16, 28, 0.96) !important;
+  backdrop-filter: blur(16px) !important;
+  border-bottom: 1px solid rgba(255,255,255,0.12) !important;
+  padding: 8px 10px !important;
+  padding-top: max(8px, env(safe-area-inset-top, 0px)) !important;
+}
