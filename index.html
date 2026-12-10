@@ -9,11 +9,11 @@
 <meta name="apple-mobile-web-app-title" content="BG Tracker">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="application-name" content="BG Tracker">
-<meta name="bgt-version" content="3.0.0">
+<meta name="bgt-version" content="3.2.0">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
-<title>Board Game Tracker 3.0</title>
+<title>Board Game Tracker 3.2</title>
 <link rel="stylesheet" href="./css/tokens.css">
 <link rel="stylesheet" href="./css/app.css">
 <script src="./js/config.js"></script>
@@ -49,7 +49,7 @@
       </button>
       <div class="brand-text">
         <div class="brand-title">Board Game Tracker</div>
-        <div class="brand-sub">v3 · твоят свят на масата</div>
+        <div class="brand-sub">v3.2 · на масата</div>
       </div>
     </div>
     <div class="topbar-right">
@@ -61,31 +61,20 @@
     </div>
   </header>
 
-  <!-- HOME -->
+  <!-- HOME 3.2 — clean lobby -->
   <section class="screen active" id="screen-home">
-    <div class="hero">
-      <div class="hero-stage" id="heroStage" onclick="BGT.playHeroShow()" title="Докосни">
-        <div class="hero-glow"></div>
-        <div class="hero-icons">
-          <div class="hi" id="hi0"><img src="./icons/nav-dice.svg" alt=""></div>
-          <div class="hi" id="hi1"><img src="./icons/nav-log.svg" alt=""></div>
-          <div class="hi" id="hi2"><img src="./icons/nav-stats.svg" alt=""></div>
-        </div>
-        <div class="hero-hint" id="heroHint">докосни за изненада</div>
-        <div class="hero-result" id="heroResult"></div>
-      </div>
-      <div class="hero-badge">Game Realm</div>
-      <h1 id="homeHello">Board Game Realm</h1>
-      <p id="homeSub">Записвай партии, откривай игри, следи прогреса.</p>
+    <div class="home-head">
+      <h1 id="homeHello">Board Game Tracker</h1>
+      <p id="homeSub">Запис · рандом · статистики</p>
     </div>
     <div class="guest-banner hidden" id="homeGuest">
       <img class="icon" src="./icons/ui-user.svg" alt="">
       <div>
-        <div id="homeGuestText">Влез и свържи „Аз съм“, за да виждаш статистики и sync.</div>
+        <div id="homeGuestText">Влез и свържи „Аз съм“ за sync и статистики.</div>
         <button type="button" class="btn btn-secondary btn-compact" style="margin-top:8px" onclick="BGT.go('more')">Към акаунт</button>
       </div>
     </div>
-    <div class="panel">
+    <div class="panel home-summary">
       <div class="grid-3">
         <div class="stat-pill"><div class="n" id="homeStatGames">–</div><div class="l">Игри</div></div>
         <div class="stat-pill"><div class="n" id="homeStatLogs">–</div><div class="l">Партии</div></div>
@@ -93,9 +82,20 @@
       </div>
     </div>
     <div id="homeMain"></div>
-    <div class="panel">
-      <h3>Последна партия</h3>
-      <div id="homeLast"></div>
+    <div class="home-cta">
+      <button type="button" class="btn btn-primary" onclick="BGT.go('log')">Запиши партия</button>
+      <button type="button" class="btn btn-secondary" onclick="BGT.go('random')">Какво играем?</button>
+    </div>
+    <!-- optional playful layer (off by default via CSS/JS) -->
+    <div class="hero-stage hidden" id="heroStage" onclick="BGT.playHeroShow()" title="Докосни" aria-hidden="true">
+      <div class="hero-glow"></div>
+      <div class="hero-icons">
+        <div class="hi" id="hi0"><img src="./icons/nav-dice.svg" alt=""></div>
+        <div class="hi" id="hi1"><img src="./icons/nav-log.svg" alt=""></div>
+        <div class="hi" id="hi2"><img src="./icons/nav-stats.svg" alt=""></div>
+      </div>
+      <div class="hero-hint" id="heroHint"></div>
+      <div class="hero-result" id="heroResult"></div>
     </div>
   </section>
 
@@ -270,7 +270,7 @@
         </div>
         <button type="button" class="btn btn-primary" style="margin-top:8px" onclick="BGT.forcePullCloud()">Изтегли архива от облака</button>
         <button type="button" class="btn btn-secondary" style="margin-top:8px" onclick="BGT.forcePushCloud()">Качи този архив в облака</button>
-        <div class="hint">За админ: когато лаптопът има пълната история (напр. 57–78), качи я преди телефона да пише.</div>
+        <div class="hint">При смяна на телефон: първо Изтегли. При пълен архив само на едно устройство: Качи.</div>
         <input type="file" id="importLogsFile" accept="application/json,.json" class="hidden" onchange="BGT.importLogs(event)">
         <button type="button" class="btn btn-secondary" style="margin-top:8px" onclick="BGT.openLogsSheet()">Отвори историята</button>
       </div>
@@ -298,8 +298,6 @@
           <select id="homeModeSelect" onchange="BGT.setHomeMode(this.value)">
             <option value="h2h">Head-to-head</option>
             <option value="table">Победи по игри</option>
-            <option value="suggest">Предложение + последна</option>
-            <option value="buttons">Бързи бутони (дублира менюто)</option>
           </select>
         </div>
         <div id="homeH2HSettings" class="hidden">

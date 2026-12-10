@@ -1,4 +1,4 @@
-/* Board Game Tracker 3.0 — UI + features */
+/* Board Game Tracker 3.2 — UI + features */
 (function () {
   const BGT = window.BGT;
 
@@ -96,7 +96,7 @@
 
   /* ---------- Home ---------- */
   BGT.setHomeMode = function (mode) {
-    BGT.state.homeMode = mode || 'buttons';
+    BGT.state.homeMode = (mode === 'table') ? 'table' : 'h2h';
     BGT.persistLocal();
     const h2h = document.getElementById('homeH2HSettings');
     if (h2h) h2h.classList.toggle('hidden', mode !== 'h2h');
@@ -119,9 +119,9 @@
 
   BGT.renderHomeModeSettings = function () {
     const sel = document.getElementById('homeModeSelect');
-    if (sel) sel.value = BGT.state.homeMode || 'buttons';
+    if (sel) sel.value = BGT.state.homeMode || 'h2h';
     const h2h = document.getElementById('homeH2HSettings');
-    if (h2h) h2h.classList.toggle('hidden', (BGT.state.homeMode || 'buttons') !== 'h2h');
+    if (h2h) h2h.classList.toggle('hidden', (BGT.state.homeMode || 'h2h') !== 'h2h');
     const players = BGT.collectHomePlayers();
     const fill = function (id, cur) {
       const el = document.getElementById(id);
@@ -291,23 +291,20 @@
         show = true;
         msg = 'Свържи „Аз съм“ в Още → Акаунт.';
       }
-      /* празен архив при нов акаунт е нормално — без подкана за теглене */
       guest.classList.toggle('hidden', !show);
       if (guestText && msg) guestText.textContent = msg;
     }
 
     const hello = document.getElementById('homeHello');
-    if (hello) {
-      hello.textContent = me ? ('Здравей, ' + me + '!') : 'Board Game Realm';
-    }
+    if (hello) hello.textContent = me ? ('Здравей, ' + me) : 'Board Game Tracker';
     const sub = document.getElementById('homeSub');
     if (sub) {
       sub.textContent = can
-        ? 'Готов ли си за следващата партия?'
-        : 'Влез в акаунт, за да записваш и виждаш статистики.';
+        ? 'Готови за следващата партия?'
+        : 'Влез, за да записваш и виждаш статистики.';
     }
 
-    const scoped = can ? BGT.getScopedLogs() : [];
+    const scoped = can ? (BGT.getScopedLogs() || []) : [];
     const set = function (id, v) {
       const el = document.getElementById(id);
       if (el) el.textContent = v;
@@ -318,30 +315,16 @@
 
     const main = document.getElementById('homeMain');
     if (main) {
-      const mode = BGT.state.homeMode || 'h2h';
-      if (mode === 'table') main.innerHTML = BGT.renderHomeWinsTable();
-      else if (mode === 'buttons') main.innerHTML = BGT.renderHomeButtons();
-      else if (mode === 'suggest') main.innerHTML = BGT.renderHomeSuggest();
-      else main.innerHTML = BGT.renderHomeH2H();
+      const mode = BGT.state.homeMode === 'table' ? 'table' : 'h2h';
+      main.innerHTML = mode === 'table' ? BGT.renderHomeWinsTable() : BGT.renderHomeH2H();
     }
 
-    const lastBox = document.getElementById('homeLast');
-    if (lastBox) {
-      if (!can || !scoped.length) {
-        lastBox.innerHTML = '<div class="empty">Няма записани партии още</div>';
-      } else {
-        const last = scoped[0];
-        let meta = BGT.formatDate(last.date);
-        if (last.type === 'coop') {
-          meta += ' · ' + (last.coopResult === 'win' ? 'Успех' : 'Неуспех');
-        } else {
-          const w = BGT.getPvpWinners(last);
-          if (w.length) meta += ' · 🏆 ' + w.join(', ');
-        }
-        lastBox.innerHTML =
-          '<div class="list-row list-tap" onclick="BGT.openLogSheet(\'' + String(last.id || '').replace(/'/g, "\\'") + '\')"><div class="meta"><div class="title">' + BGT.esc(last.game) +
-          '</div><div class="sub">' + BGT.esc(meta) + '</div></div><span class="chev">›</span></div>';
-      }
+    /* hero only if explicitly enabled */
+    const stage = document.getElementById('heroStage');
+    if (stage) {
+      const on = !!BGT.state.interactiveHero;
+      stage.classList.toggle('hidden', !on);
+      stage.setAttribute('aria-hidden', on ? 'false' : 'true');
     }
 
     BGT.renderProfileChip();

@@ -1,4 +1,4 @@
-/* Board Game Tracker 3.0 — config */
+/* Board Game Tracker 3.2 — config */
 window.BGT = window.BGT || {};
 BGT.VERSION = '3.0.0';
 /* Само тези имейли са админи (изтриване на партии/игри/играчи).

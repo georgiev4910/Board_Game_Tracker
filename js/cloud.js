@@ -1,4 +1,4 @@
-/* Board Game Tracker 3.0 — Firebase + safe sync
+/* Board Game Tracker 3.2 — Firebase + safe sync
    NEVER overwrite non-empty cloud gameLogs with empty local data. */
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";

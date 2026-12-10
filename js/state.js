@@ -1,4 +1,4 @@
-/* Board Game Tracker 3.0 — local state */
+/* Board Game Tracker 3.2 — local state */
 (function () {
   const BGT = window.BGT || (window.BGT = {});
 
@@ -30,14 +30,14 @@
     deletedLogIds: loadJSON('bgDeletedLogIds', []),
     theme: localStorage.getItem('bgTheme') || 'dark',
     homeH2H: localStorage.getItem('bgHomeH2H') === '1',
-    homeMode: localStorage.getItem('bgHomeMode') || 'h2h',
+    homeMode: (function(){ var m = localStorage.getItem('bgHomeMode') || 'h2h'; return (m === 'h2h' || m === 'table') ? m : 'h2h'; })(),
     homeH2HLeft: localStorage.getItem('bgHomeH2HLeft') || '',
     homeH2HRight: localStorage.getItem('bgHomeH2HRight') || '',
     currentLogFilter: 'pvp',
     randPlayers: 'all',
     randPriority: '0',
     interactiveDice: localStorage.getItem('bgInteractiveDice') !== '0',
-    interactiveHero: localStorage.getItem('bgInteractiveHero') !== '0',
+    interactiveHero: localStorage.getItem('bgInteractiveHero') === '1',
     showSplash: localStorage.getItem('bgShowSplash') !== '0'
   };
 

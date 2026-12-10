@@ -1297,3 +1297,31 @@ html[data-theme="light"] .game-stat-btn {
   outline: none;
   border-bottom-color: var(--accent, #22c55e);
 }
+
+/* —— 3.2 clean home —— */
+.home-head {
+  padding: 8px 4px 14px;
+  text-align: center;
+}
+.home-head h1 {
+  margin: 0;
+  font-size: 1.55rem;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+.home-head p {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+.home-summary { margin-bottom: 12px; }
+.home-cta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 14px 0 8px;
+}
+.home-cta .btn { min-height: 48px; font-weight: 800; }
+#heroStage.hidden { display: none !important; }

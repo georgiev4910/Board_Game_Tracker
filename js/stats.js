@@ -1,4 +1,4 @@
-/* Board Game Tracker 3.0 — Statistics module (widgets) */
+/* Board Game Tracker 3.2 — Statistics module (widgets) */
 (function () {
   const BGT = window.BGT || (window.BGT = {});
 
