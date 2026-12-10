@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="BG Tracker">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="application-name" content="BG Tracker">
-<meta name="bgt-version" content="3.2.0">
+<meta name="bgt-version" content="3.2.1">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
@@ -151,11 +151,15 @@
           <button type="button" class="chip" data-rand-pri="1" onclick="BGT.state.randPriority='1';BGT.renderRandom()">Рядко играни ↑</button>
         </div>
       </div>
-      <div class="btn-row">
-        <button type="button" class="btn btn-primary" onclick="BGT.rollGame('all')">Всички</button>
-        <button type="button" class="btn btn-secondary" onclick="BGT.rollGame('pvp')">PvP</button>
-        <button type="button" class="btn btn-secondary" onclick="BGT.rollGame('coop')">Co-op</button>
+      <div class="field"><label>Тип</label>
+        <div class="chip-row">
+          <button type="button" class="chip active" data-rand-mode="all" onclick="BGT.state.randMode='all';BGT.renderRandom()">Всички</button>
+          <button type="button" class="chip" data-rand-mode="pvp" onclick="BGT.state.randMode='pvp';BGT.renderRandom()">PvP</button>
+          <button type="button" class="chip" data-rand-mode="coop" onclick="BGT.state.randMode='coop';BGT.renderRandom()">Co-op</button>
+        </div>
       </div>
+      <button type="button" class="btn btn-primary btn-generate" id="btnGenerate" onclick="BGT.rollGame()" style="width:100%;margin-top:14px;min-height:52px;font-size:1.05rem;font-weight:900">🎲 Генерирай</button>
+      <div class="hint" id="randPoolHint" style="margin-top:8px"></div>
     </div>
     <div id="randResult"></div>
   </section>
