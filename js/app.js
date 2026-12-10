@@ -5,12 +5,16 @@
   /* ---------- Navigation ---------- */
   BGT.go = function (id) {
     if (id === 'shelf') id = 'library';
+    BGT._currentScreen = id;
     document.querySelectorAll('.screen').forEach(function (s) {
       s.classList.toggle('active', s.id === 'screen-' + id);
     });
-    document.querySelectorAll('.bottom-nav button').forEach(function (b) {
-      b.classList.toggle('active', b.dataset.nav === id);
-    });
+    if (typeof BGT.renderBottomNav === 'function') BGT.renderBottomNav();
+    else {
+      document.querySelectorAll('.bottom-nav button').forEach(function (b) {
+        b.classList.toggle('active', b.dataset.nav === id);
+      });
+    }
     if (id === 'home') BGT.renderHome();
     if (id === 'log') BGT.renderLog();
     if (id === 'stats') BGT.renderStats();
@@ -27,6 +31,67 @@
     document.querySelectorAll('.acc.open').forEach(function (a) { a.classList.remove('open'); });
     if (!open) el.classList.add('open');
   };
+
+
+  BGT.setNavMode = function (mode) {
+    const allowed = { full: 1, compactPlay: 1, compactLog: 1 };
+    BGT.state.navMode = allowed[mode] ? mode : 'compactPlay';
+    BGT.persistLocal();
+    BGT.renderBottomNav();
+    BGT.applyNavChrome();
+    BGT.toast('Лентата е обновена', 'info');
+  };
+
+  BGT.applyNavChrome = function () {
+    const mode = BGT.state.navMode || 'compactPlay';
+    const menu = document.getElementById('topMenuBtn');
+    if (menu) {
+      /* show burger when More is not in the bar */
+      menu.classList.toggle('hidden', mode === 'full');
+    }
+    const nav = document.getElementById('bottomNav');
+    if (nav) {
+      nav.classList.toggle('nav-compact', mode !== 'full');
+      nav.classList.toggle('nav-full', mode === 'full');
+    }
+  };
+
+  BGT.renderBottomNav = function () {
+    const nav = document.getElementById('bottomNav');
+    if (!nav) return;
+    const mode = BGT.state.navMode || 'compactPlay';
+    const cur = BGT._currentScreen || 'home';
+    const items = {
+      home: { id: 'home', label: 'Начало', icon: './icons/nav-home.svg' },
+      random: { id: 'random', label: 'Рандом', icon: './icons/nav-dice.svg' },
+      log: { id: 'log', label: 'Запис', icon: './icons/nav-log.svg', main: true },
+      stats: { id: 'stats', label: 'Стат.', icon: './icons/nav-stats.svg' },
+      more: { id: 'more', label: 'Още', icon: './icons/nav-settings.svg' }
+    };
+    let order;
+    if (mode === 'full') order = ['home', 'random', 'log', 'stats', 'more'];
+    else if (mode === 'compactLog') order = ['log', 'home', 'stats'];
+    else order = ['random', 'home', 'stats']; /* compactPlay default */
+
+    nav.innerHTML = order.map(function (key) {
+      const it = items[key];
+      const active = cur === it.id ? ' active' : '';
+      const main = (it.main || it.id === 'home') && mode !== 'full' ? ' nav-center' : '';
+      const mainFull = it.main && mode === 'full' ? ' nav-log-main' : '';
+      if (it.main && mode === 'full') {
+        return '<button type="button" data-nav="' + it.id + '" class="' + active.trim() + mainFull + '" onclick="BGT.go(\'' + it.id + '\')">' +
+          '<span class="nav-log-orb"><img class="icon" src="' + it.icon + '" alt=""></span><span>' + it.label + '</span></button>';
+      }
+      if (it.id === 'home' && mode !== 'full') {
+        return '<button type="button" data-nav="home" class="nav-home-main' + active + '" onclick="BGT.go(\'home\')">' +
+          '<span class="nav-log-orb"><img class="icon" src="' + it.icon + '" alt=""></span><span>Начало</span></button>';
+      }
+      return '<button type="button" data-nav="' + it.id + '" class="' + active.trim() + main + '" onclick="BGT.go(\'' + it.id + '\')">' +
+        '<img class="icon" src="' + it.icon + '" alt=""><span>' + it.label + '</span></button>';
+    }).join('');
+    BGT.applyNavChrome();
+  };
+
 
   BGT.isGameActive = function (name) {
     const inactive = BGT.state.inactiveGames || [];
@@ -337,6 +402,8 @@
       const mode = BGT.state.homeMode === 'table' ? 'table' : 'h2h';
       main.innerHTML = mode === 'table' ? BGT.renderHomeWinsTable() : BGT.renderHomeH2H();
     }
+    const cta = document.querySelector('.home-cta');
+    if (cta) cta.classList.toggle('hidden', BGT.state.homeCta === false);
 
     /* weekly one-liner under main */
     let weekEl = document.getElementById('homeWeekLine');
@@ -933,6 +1000,9 @@
     BGT.renderProfileChip();
     BGT.applyAdminUI();
     BGT.renderHomeModeSettings();
+    const navSel = document.getElementById('navModeSelect');
+    if (navSel) navSel.value = BGT.state.navMode || 'compactPlay';
+    BGT.applyInteractivePrefs();
   };
 
   BGT.togglePref = function (key, btn) {
@@ -941,6 +1011,7 @@
     if (btn) btn.classList.toggle('on', !!BGT.state[key]);
     BGT.applyInteractivePrefs();
     BGT.toast(BGT.state[key] ? 'Включено' : 'Изключено', 'info');
+    if (key === 'homeCta' && typeof BGT.renderHome === 'function') BGT.renderHome();
   };
 
   BGT.applyInteractivePrefs = function () {
@@ -2028,6 +2099,8 @@
     BGT.applyInteractivePrefs();
     BGT.updateSyncPill(BGT.isLoggedIn() ? 'ok' : 'off');
     BGT.renderCompanionList();
+    BGT._currentScreen = 'home';
+    if (typeof BGT.renderBottomNav === 'function') BGT.renderBottomNav();
     BGT.go('home');
     BGT.runSplash();
   });

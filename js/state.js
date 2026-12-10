@@ -39,7 +39,9 @@
     randPriority: '0',
     interactiveDice: localStorage.getItem('bgInteractiveDice') !== '0',
     interactiveHero: localStorage.getItem('bgInteractiveHero') === '1',
-    showSplash: localStorage.getItem('bgShowSplash') !== '0'
+    showSplash: localStorage.getItem('bgShowSplash') !== '0',
+    homeCta: localStorage.getItem('bgHomeCta') !== '0',
+    navMode: localStorage.getItem('bgNavMode') || 'compactPlay'
   };
 
   BGT.persistLocal = function () {
@@ -65,6 +67,8 @@
     localStorage.setItem('bgInteractiveDice', s.interactiveDice ? '1' : '0');
     localStorage.setItem('bgInteractiveHero', s.interactiveHero ? '1' : '0');
     localStorage.setItem('bgShowSplash', s.showSplash ? '1' : '0');
+    localStorage.setItem('bgHomeCta', s.homeCta !== false ? '1' : '0');
+    localStorage.setItem('bgNavMode', s.navMode || 'compactPlay');
   };
 
   BGT.ensureLogId = function (log) {
