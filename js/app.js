@@ -142,7 +142,7 @@
   };
 
   BGT.closeCompanion = function () {
-    BGT.closeCompanionTo(BGT._companionReturnTo || 'companions');
+    BGT.closeCompanionTo(BGT._companionReturnTo || 'home');
   };
 
   BGT.resolveGameName = function (name) {
@@ -2322,7 +2322,9 @@
   window.addEventListener('message', function (ev) {
     const d = ev && ev.data;
     if (!d || d.type !== 'bgt-companion') return;
-    if (d.event === 'back' || d.event === 'close') BGT.closeCompanion();
+    if (d.event === 'back' || d.event === 'close') {
+      BGT.closeCompanionTo(BGT._companionReturnTo || 'home');
+    }
     if (d.event === 'home') BGT.closeCompanionTo('home');
     if (d.event === 'log') {
       if (d.game) BGT._activeCompanionGame = d.game;

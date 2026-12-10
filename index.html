@@ -215,13 +215,12 @@
   <!-- COMPANION HOST (in-app) -->
   <section class="screen" id="screen-companion">
     <div class="companion-host-bar" id="companionHostBar">
-      <button type="button" class="btn-icon" id="companionBackBtn" onclick="BGT.closeCompanion()" title="Назад" aria-label="Назад">←</button>
+      <button type="button" class="btn btn-secondary btn-compact" id="companionBackBtn" onclick="BGT.closeCompanionTo('home')" title="Към тракера">⌂ Начало</button>
       <div class="companion-host-title">
         <div class="cht-name" id="companionHostTitle">Companion</div>
         <div class="cht-sub" id="companionHostSub">Board Game Suite</div>
       </div>
       <div class="companion-host-actions" id="companionHostActions">
-        <!-- filled per companion -->
         <button type="button" class="btn btn-primary btn-compact" id="companionLogBtn" onclick="BGT.logFromCompanion()">Запис</button>
       </div>
     </div>
@@ -335,12 +334,12 @@
               Glass<span>като iOS blur</span>
             </button>
             <button type="button" data-theme-pick="xp" onclick="BGT.setTheme('xp')">
-              <div class="theme-swatch"><i style="background:#3a6ea5"></i><i style="background:#0054e3"></i><i style="background:#ece9d8"></i></div>
-              Windows XP<span>Bliss vibes</span>
+              <div class="theme-swatch"><i style="background:#2b5a8c"></i><i style="background:#1d4ed8"></i><i style="background:#fffdf8"></i></div>
+              Retro sky<span>синьо небе · четим текст</span>
             </button>
             <button type="button" data-theme-pick="w98" onclick="BGT.setTheme('w98')">
-              <div class="theme-swatch"><i style="background:#008080"></i><i style="background:#000080"></i><i style="background:#c0c0c0"></i></div>
-              Windows 98<span>classic bevel</span>
+              <div class="theme-swatch"><i style="background:#0f3d3d"></i><i style="background:#0f3d3d"></i><i style="background:#efebe3"></i></div>
+              Classic desk<span>тюркоаз · топъл панел</span>
             </button>
           </div>
         </div>

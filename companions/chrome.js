@@ -252,8 +252,18 @@
       var payload = Object.assign({ type: 'bgt-companion', event: event }, extra || {});
       if (window.parent && window.parent !== window) {
         window.parent.postMessage(payload, '*');
+        return true;
       }
     } catch (e) {}
+    return false;
+  }
+
+  function goTracker(where) {
+    where = where || 'home';
+    if (postParent(where === 'home' ? 'home' : 'back')) return;
+    try { window.top.location.href = '../../index.html'; } catch (e1) {
+      try { location.href = '../../index.html'; } catch (e2) {}
+    }
   }
 
   function injectSuiteBar() {
@@ -262,29 +272,20 @@
     var bar = document.createElement('div');
     bar.className = 'bgt-suite-bar';
     bar.innerHTML =
-      '<button type="button" class="bgt-back" aria-label="Назад">←</button>' +
+      '<button type="button" class="bgt-nav-btn" data-act="tracker" title="Към тракера">⌂ Начало</button>' +
       '<div class="bgt-mark">' + (meta.icon || '🎲') + '</div>' +
       '<div class="bgt-titles"><strong></strong><span></span></div>' +
       '<div class="bgt-actions"></div>';
     bar.querySelector('strong').textContent = meta.title || 'Companion';
-    bar.querySelector('span').textContent = IS_EMBED ? 'Board Game Suite' : (meta.sub || 'Companion');
-    bar.querySelector('.bgt-back').addEventListener('click', function () {
-      if (IS_EMBED) {
-        postParent('back');
-        return;
-      }
-      try {
-        if (window.history.length > 1) window.history.back();
-        else location.href = '../../index.html';
-      } catch (e) {
-        location.href = '../../index.html';
-      }
+    bar.querySelector('span').textContent = 'Board Game Suite';
+    bar.querySelector('[data-act="tracker"]').addEventListener('click', function () {
+      goTracker('home');
     });
     var actions = bar.querySelector('.bgt-actions');
     if (meta.extra && typeof meta.extra.run === 'function') {
       var extraBtn = document.createElement('button');
       extraBtn.type = 'button';
-      extraBtn.className = 'bgt-accent';
+      extraBtn.className = 'bgt-soft';
       extraBtn.textContent = meta.extra.title || 'Extra';
       extraBtn.addEventListener('click', function () { try { meta.extra.run(); } catch (e) {} });
       actions.appendChild(extraBtn);
@@ -294,15 +295,13 @@
     logBtn.className = 'bgt-accent';
     logBtn.textContent = 'Запис';
     logBtn.addEventListener('click', function () {
-      if (IS_EMBED) {
-        postParent('log', { game: companionGameHint() });
-        return;
-      }
-      try { location.href = '../../index.html#log'; } catch (e) {}
+      if (postParent('log', { game: companionGameHint() })) return;
+      try { location.href = '../../index.html'; } catch (e) {}
     });
     actions.appendChild(logBtn);
     var langBtn = document.createElement('button');
     langBtn.type = 'button';
+    langBtn.className = 'bgt-soft';
     langBtn.id = 'bgt-top-lang-label';
     langBtn.textContent = (getLang() || 'bg').toUpperCase();
     langBtn.addEventListener('click', function () { window.bgtToggleLanguage(); });
@@ -310,9 +309,7 @@
     var body = document.body;
     if (body.firstChild) body.insertBefore(bar, body.firstChild);
     else body.appendChild(bar);
-    if (IS_EMBED) {
-      postParent('ready', { title: meta.title, accent: meta.accent });
-    }
+    if (IS_EMBED) postParent('ready', { title: meta.title, accent: meta.accent });
   }
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', injectSuiteBar);
