@@ -320,7 +320,30 @@
     <div class="acc" id="accLook">
       <button type="button" class="acc-h" onclick="BGT.toggleAcc('accLook')"><span>Изглед & начален екран</span><i>▾</i></button>
       <div class="acc-b">
-        <button type="button" class="btn btn-secondary" onclick="BGT.toggleTheme()">Светъл / тъмен режим</button>
+        <div class="field"><label>Тема</label>
+          <div class="theme-picker" id="themePicker">
+            <button type="button" data-theme-pick="dark" onclick="BGT.setTheme('dark')">
+              <div class="theme-swatch"><i style="background:#0a101c"></i><i style="background:#22c55e"></i><i style="background:#141c2e"></i></div>
+              Тъмна<span>по подразбиране</span>
+            </button>
+            <button type="button" data-theme-pick="light" onclick="BGT.setTheme('light')">
+              <div class="theme-swatch"><i style="background:#e7ecf4"></i><i style="background:#15803d"></i><i style="background:#fff"></i></div>
+              Светла<span>чист контраст</span>
+            </button>
+            <button type="button" data-theme-pick="glass" onclick="BGT.setTheme('glass')">
+              <div class="theme-swatch"><i style="background:#101a2e"></i><i style="background:#34d399"></i><i style="background:#38bdf8"></i></div>
+              Glass<span>като iOS blur</span>
+            </button>
+            <button type="button" data-theme-pick="xp" onclick="BGT.setTheme('xp')">
+              <div class="theme-swatch"><i style="background:#3a6ea5"></i><i style="background:#0054e3"></i><i style="background:#ece9d8"></i></div>
+              Windows XP<span>Bliss vibes</span>
+            </button>
+            <button type="button" data-theme-pick="w98" onclick="BGT.setTheme('w98')">
+              <div class="theme-swatch"><i style="background:#008080"></i><i style="background:#000080"></i><i style="background:#c0c0c0"></i></div>
+              Windows 98<span>classic bevel</span>
+            </button>
+          </div>
+        </div>
         <div class="field" style="margin-top:12px"><label>Начален екран</label>
           <select id="homeModeSelect" onchange="BGT.setHomeMode(this.value)">
             <option value="h2h">Head-to-head</option>

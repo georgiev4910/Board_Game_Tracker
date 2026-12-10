@@ -1609,3 +1609,170 @@ body.companion-open #screen-companion {
   font-size: 12px;
   min-height: 36px;
 }
+
+/* Companion owns its suite bar inside iframe — parent bar stays minimal/hidden */
+body.companion-open .companion-host-bar {
+  display: none !important;
+}
+body.companion-open #screen-companion {
+  height: calc(100dvh - var(--safe-top, 0px));
+}
+
+/* —— Theme surfaces —— */
+body {
+  background: var(--app-bg-extra, none), var(--bg0);
+  background-attachment: fixed;
+  color: var(--text);
+  font-family: var(--font);
+  transition: background-color 0.35s ease, color 0.25s ease;
+}
+html[data-theme="light"] body {
+  background: var(--app-bg-extra), linear-gradient(180deg, #eef2f7 0%, #e7ecf4 100%);
+}
+html[data-theme="glass"] .panel,
+html[data-theme="glass"] .topbar,
+html[data-theme="glass"] .bottom-nav {
+  background: var(--card) !important;
+  border: 1px solid var(--glass-border) !important;
+  backdrop-filter: blur(24px) saturate(1.4) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(1.4) !important;
+  box-shadow: var(--shadow-soft);
+}
+html[data-theme="glass"] .btn-primary {
+  box-shadow: 0 8px 28px rgba(52, 211, 153, 0.35);
+}
+
+/* XP window chrome */
+html[data-theme="xp"] .panel {
+  background: #ece9d8 !important;
+  border: 2px solid #0054e3 !important;
+  border-radius: 6px !important;
+  box-shadow: 2px 2px 0 rgba(0,0,0,.2);
+}
+html[data-theme="xp"] .topbar {
+  background: linear-gradient(180deg, #0a246a 0%, #3a6ea5 100%) !important;
+  color: #fff !important;
+  border: none !important;
+}
+html[data-theme="xp"] .topbar .brand-title,
+html[data-theme="xp"] .topbar button,
+html[data-theme="xp"] .sync-pill { color: #fff !important; }
+html[data-theme="xp"] .bottom-nav {
+  background: #ece9d8 !important;
+  border: 2px solid #0054e3 !important;
+  border-radius: 8px !important;
+}
+html[data-theme="xp"] .btn-primary {
+  background: linear-gradient(180deg, #3c8bff, #0054e3) !important;
+  border: 1px solid #003399 !important;
+  color: #fff !important;
+  border-radius: 4px !important;
+  box-shadow: none !important;
+}
+html[data-theme="xp"] .btn-secondary {
+  background: #ece9d8 !important;
+  border: 1px solid #003399 !important;
+  color: #000 !important;
+  border-radius: 4px !important;
+}
+html[data-theme="xp"] .home-greet h1 {
+  background: none !important;
+  -webkit-text-fill-color: initial !important;
+  color: #003399 !important;
+}
+
+/* Win98 beveled */
+html[data-theme="w98"] .panel,
+html[data-theme="w98"] .bottom-nav,
+html[data-theme="w98"] .topbar {
+  background: #c0c0c0 !important;
+  border-top: 2px solid #fff !important;
+  border-left: 2px solid #fff !important;
+  border-right: 2px solid #000 !important;
+  border-bottom: 2px solid #000 !important;
+  border-radius: 0 !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+html[data-theme="w98"] .topbar {
+  background: #000080 !important;
+  color: #fff !important;
+  border: 2px solid #000 !important;
+}
+html[data-theme="w98"] .topbar .brand-title,
+html[data-theme="w98"] .topbar button,
+html[data-theme="w98"] .sync-pill { color: #fff !important; }
+html[data-theme="w98"] .btn-primary {
+  background: #c0c0c0 !important;
+  color: #000 !important;
+  border-top: 2px solid #fff !important;
+  border-left: 2px solid #fff !important;
+  border-right: 2px solid #000 !important;
+  border-bottom: 2px solid #000 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  font-weight: 700 !important;
+}
+html[data-theme="w98"] .btn-primary:active {
+  border-top: 2px solid #000 !important;
+  border-left: 2px solid #000 !important;
+  border-right: 2px solid #fff !important;
+  border-bottom: 2px solid #fff !important;
+}
+html[data-theme="w98"] .btn-secondary {
+  background: #c0c0c0 !important;
+  color: #000 !important;
+  border-top: 2px solid #fff !important;
+  border-left: 2px solid #fff !important;
+  border-right: 2px solid #808080 !important;
+  border-bottom: 2px solid #808080 !important;
+  border-radius: 0 !important;
+}
+html[data-theme="w98"] .home-greet h1 {
+  background: none !important;
+  -webkit-text-fill-color: initial !important;
+  color: #000080 !important;
+  font-family: Tahoma, sans-serif !important;
+}
+html[data-theme="w98"] .chip.active {
+  background: #000080 !important;
+  color: #fff !important;
+  border-color: #000 !important;
+}
+
+/* Theme picker chips */
+.theme-picker {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.theme-picker button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  cursor: pointer;
+  font-weight: 800;
+  text-align: left;
+}
+.theme-picker button.active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+.theme-picker button span {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.theme-swatch {
+  display: flex; gap: 4px; margin-bottom: 4px;
+}
+.theme-swatch i {
+  width: 14px; height: 14px; border-radius: 4px;
+  border: 1px solid rgba(0,0,0,.15);
+}

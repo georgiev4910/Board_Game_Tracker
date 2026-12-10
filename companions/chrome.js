@@ -203,10 +203,9 @@
       document.body.classList.add('bgt-embed');
       var style = document.createElement('style');
       style.textContent = [
-        'html.bgt-embed, body.bgt-embed { background: transparent !important; }',
-        '.bgt-embed .bgt-comp-topbar { display: none !important; }',
+        'html.bgt-embed .bgt-comp-topbar, .bgt-embed .bgt-comp-topbar { display: none !important; }',
         '.bgt-embed .bgt-bottom-chrome { display: none !important; }',
-        'body.bgt-embed { padding-top: 0 !important; padding-bottom: 0 !important; }'
+        'body.bgt-embed { padding-bottom: 0 !important; }'
       ].join('\n');
       document.head.appendChild(style);
       // notify parent of title
@@ -222,42 +221,6 @@
     applyEmbedMode();
   }
 
-  function injectSuiteBar() {
-    if (IS_EMBED) return;
-    if (document.querySelector('.bgt-suite-bar')) return;
-    var meta = getMeta();
-    var bar = document.createElement('div');
-    bar.className = 'bgt-suite-bar';
-    bar.innerHTML =
-      '<div class="bgt-mark">' + (meta.icon || '🎲') + '</div>' +
-      '<div class="bgt-titles"><strong></strong><span></span></div>' +
-      '<div class="bgt-actions"></div>';
-    bar.querySelector('strong').textContent = meta.title || 'Companion';
-    bar.querySelector('span').textContent = meta.sub || 'Board Game Suite';
-    var actions = bar.querySelector('.bgt-actions');
-    if (meta.extra && typeof meta.extra.run === 'function') {
-      var extraBtn = document.createElement('button');
-      extraBtn.type = 'button';
-      extraBtn.className = 'bgt-accent';
-      extraBtn.textContent = meta.extra.title || 'Extra';
-      extraBtn.addEventListener('click', function () { try { meta.extra.run(); } catch (e) {} });
-      actions.appendChild(extraBtn);
-    }
-    var langBtn = document.createElement('button');
-    langBtn.type = 'button';
-    langBtn.id = 'bgt-top-lang-label';
-    langBtn.textContent = (getLang() || 'bg').toUpperCase();
-    langBtn.addEventListener('click', function () { window.bgtToggleLanguage(); });
-    actions.appendChild(langBtn);
-    var body = document.body;
-    if (body.firstChild) body.insertBefore(bar, body.firstChild);
-    else body.appendChild(bar);
-  }
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', injectSuiteBar);
-  } else {
-    injectSuiteBar();
-  }
 
   window.addEventListener('message', function (ev) {
     var data = ev && ev.data;
@@ -277,3 +240,82 @@
       }
     } catch (e) {}
   });
+
+  function companionGameHint() {
+    var meta = getMeta();
+    if (meta && meta.title) return meta.title;
+    return '';
+  }
+
+  function postParent(event, extra) {
+    try {
+      var payload = Object.assign({ type: 'bgt-companion', event: event }, extra || {});
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage(payload, '*');
+      }
+    } catch (e) {}
+  }
+
+  function injectSuiteBar() {
+    if (document.querySelector('.bgt-suite-bar')) return;
+    var meta = getMeta();
+    var bar = document.createElement('div');
+    bar.className = 'bgt-suite-bar';
+    bar.innerHTML =
+      '<button type="button" class="bgt-back" aria-label="Назад">←</button>' +
+      '<div class="bgt-mark">' + (meta.icon || '🎲') + '</div>' +
+      '<div class="bgt-titles"><strong></strong><span></span></div>' +
+      '<div class="bgt-actions"></div>';
+    bar.querySelector('strong').textContent = meta.title || 'Companion';
+    bar.querySelector('span').textContent = IS_EMBED ? 'Board Game Suite' : (meta.sub || 'Companion');
+    bar.querySelector('.bgt-back').addEventListener('click', function () {
+      if (IS_EMBED) {
+        postParent('back');
+        return;
+      }
+      try {
+        if (window.history.length > 1) window.history.back();
+        else location.href = '../../index.html';
+      } catch (e) {
+        location.href = '../../index.html';
+      }
+    });
+    var actions = bar.querySelector('.bgt-actions');
+    if (meta.extra && typeof meta.extra.run === 'function') {
+      var extraBtn = document.createElement('button');
+      extraBtn.type = 'button';
+      extraBtn.className = 'bgt-accent';
+      extraBtn.textContent = meta.extra.title || 'Extra';
+      extraBtn.addEventListener('click', function () { try { meta.extra.run(); } catch (e) {} });
+      actions.appendChild(extraBtn);
+    }
+    var logBtn = document.createElement('button');
+    logBtn.type = 'button';
+    logBtn.className = 'bgt-accent';
+    logBtn.textContent = 'Запис';
+    logBtn.addEventListener('click', function () {
+      if (IS_EMBED) {
+        postParent('log', { game: companionGameHint() });
+        return;
+      }
+      try { location.href = '../../index.html#log'; } catch (e) {}
+    });
+    actions.appendChild(logBtn);
+    var langBtn = document.createElement('button');
+    langBtn.type = 'button';
+    langBtn.id = 'bgt-top-lang-label';
+    langBtn.textContent = (getLang() || 'bg').toUpperCase();
+    langBtn.addEventListener('click', function () { window.bgtToggleLanguage(); });
+    actions.appendChild(langBtn);
+    var body = document.body;
+    if (body.firstChild) body.insertBefore(bar, body.firstChild);
+    else body.appendChild(bar);
+    if (IS_EMBED) {
+      postParent('ready', { title: meta.title, accent: meta.accent });
+    }
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', injectSuiteBar);
+  } else {
+    injectSuiteBar();
+  }

@@ -145,11 +145,42 @@
     BGT.closeCompanionTo(BGT._companionReturnTo || 'companions');
   };
 
+  BGT.resolveGameName = function (name) {
+    if (!name) return '';
+    const games = BGT.state.myGamesObj || {};
+    const keys = Object.keys(games);
+    if (games[name]) return name;
+    const low = String(name).toLowerCase();
+    for (let i = 0; i < keys.length; i++) {
+      if (keys[i].toLowerCase() === low) return keys[i];
+    }
+    for (let i = 0; i < keys.length; i++) {
+      if (keys[i].toLowerCase().indexOf(low) !== -1 || low.indexOf(keys[i].toLowerCase()) !== -1) return keys[i];
+    }
+    /* registry alias */
+    const c = typeof BGT.getCompanionForGame === 'function' ? BGT.getCompanionForGame(name) : null;
+    if (c && c.games && c.games.length) {
+      for (let j = 0; j < c.games.length; j++) {
+        const g = c.games[j];
+        if (games[g]) return g;
+        for (let i = 0; i < keys.length; i++) {
+          if (keys[i].toLowerCase() === String(g).toLowerCase()) return keys[i];
+        }
+      }
+    }
+    return name;
+  };
+
   BGT.logFromCompanion = function () {
-    const game = BGT._activeCompanionGame || '';
+    let game = BGT._activeCompanionGame || '';
+    if (!game && BGT._activeCompanion) {
+      game = (BGT._activeCompanion.games && BGT._activeCompanion.games[0]) || BGT._activeCompanion.name || '';
+    }
+    game = BGT.resolveGameName(game);
     const frame = document.getElementById('companionFrame');
     if (frame) {
       try { frame.src = 'about:blank'; } catch (e) {}
+      frame.classList.remove('is-ready');
     }
     document.body.classList.remove('companion-open');
     BGT._activeCompanion = null;
@@ -1038,16 +1069,38 @@
   };
 
   BGT.quickLog = function (game) {
+    game = typeof BGT.resolveGameName === 'function' ? BGT.resolveGameName(game) : game;
     BGT.go('log');
     setTimeout(function () {
       const sel = document.getElementById('logGameSelect');
-      if (sel) {
-        sel.value = game;
-        const type = BGT.state.myGamesObj[game];
+      if (!sel) return;
+      /* exact or case-insensitive option match */
+      let matched = '';
+      const opts = Array.from(sel.options || []);
+      for (let i = 0; i < opts.length; i++) {
+        if (opts[i].value === game) { matched = opts[i].value; break; }
+      }
+      if (!matched && game) {
+        const low = String(game).toLowerCase();
+        for (let i = 0; i < opts.length; i++) {
+          if (String(opts[i].value).toLowerCase() === low) { matched = opts[i].value; break; }
+        }
+      }
+      if (!matched && game) {
+        const low = String(game).toLowerCase();
+        for (let i = 0; i < opts.length; i++) {
+          if (String(opts[i].value).toLowerCase().indexOf(low) !== -1) { matched = opts[i].value; break; }
+        }
+      }
+      if (matched) {
+        sel.value = matched;
+        if (typeof BGT.onLogGameChange === 'function') BGT.onLogGameChange();
+        const type = (BGT.state.myGamesObj || {})[matched];
         if (type === 'coop') BGT.setLogMode('coop');
         else BGT.setLogMode('pvp');
       }
-    }, 50);
+      if (typeof BGT.renderLogPlayers === 'function') BGT.renderLogPlayers();
+    }, 80);
   };
 
   /* Stats module: js/stats.js */
@@ -1156,6 +1209,9 @@
     BGT.applyAdminUI();
     BGT.renderHomeModeSettings();
     if (typeof BGT.renderNavEditor === 'function') BGT.renderNavEditor();
+    document.querySelectorAll('[data-theme-pick]').forEach(function (b) {
+      b.classList.toggle('active', b.dataset.themePick === (BGT.state.theme || 'dark'));
+    });
     BGT.applyInteractivePrefs();
   };
 
@@ -1710,16 +1766,38 @@
   };
 
   BGT.quickLog = function (game) {
+    game = typeof BGT.resolveGameName === 'function' ? BGT.resolveGameName(game) : game;
     BGT.go('log');
     setTimeout(function () {
       const sel = document.getElementById('logGameSelect');
-      if (sel) {
-        sel.value = game;
-        const type = BGT.state.myGamesObj[game];
+      if (!sel) return;
+      /* exact or case-insensitive option match */
+      let matched = '';
+      const opts = Array.from(sel.options || []);
+      for (let i = 0; i < opts.length; i++) {
+        if (opts[i].value === game) { matched = opts[i].value; break; }
+      }
+      if (!matched && game) {
+        const low = String(game).toLowerCase();
+        for (let i = 0; i < opts.length; i++) {
+          if (String(opts[i].value).toLowerCase() === low) { matched = opts[i].value; break; }
+        }
+      }
+      if (!matched && game) {
+        const low = String(game).toLowerCase();
+        for (let i = 0; i < opts.length; i++) {
+          if (String(opts[i].value).toLowerCase().indexOf(low) !== -1) { matched = opts[i].value; break; }
+        }
+      }
+      if (matched) {
+        sel.value = matched;
+        if (typeof BGT.onLogGameChange === 'function') BGT.onLogGameChange();
+        const type = (BGT.state.myGamesObj || {})[matched];
         if (type === 'coop') BGT.setLogMode('coop');
         else BGT.setLogMode('pvp');
       }
-    }, 50);
+      if (typeof BGT.renderLogPlayers === 'function') BGT.renderLogPlayers();
+    }, 80);
   };
 
   /* Stats module: js/stats.js */
@@ -2043,7 +2121,25 @@
     BGT.saveAll();
     BGT.renderMore();
   };
+  BGT.setTheme = function (theme) {
+    const allowed = { dark: 1, light: 1, glass: 1, xp: 1, w98: 1 };
+    BGT.state.theme = allowed[theme] ? theme : 'dark';
+    document.documentElement.setAttribute('data-theme', BGT.state.theme);
+    const meta = document.querySelector('meta[name="theme-color"]');
+    const colors = { dark: '#05080f', light: '#e7ecf4', glass: '#0b1220', xp: '#3a6ea5', w98: '#008080' };
+    if (meta) meta.setAttribute('content', colors[BGT.state.theme] || '#05080f');
+    document.querySelectorAll('[data-theme-pick]').forEach(function (b) {
+      b.classList.toggle('active', b.dataset.themePick === BGT.state.theme);
+    });
+    BGT.persistLocal();
+    BGT.toast('Тема: ' + BGT.state.theme, 'info');
+  };
+
   BGT.toggleTheme = function () {
+    const order = ['dark', 'light', 'glass', 'xp', 'w98'];
+    const i = order.indexOf(BGT.state.theme);
+    BGT.setTheme(order[(i + 1) % order.length]);
+    return;
     BGT.state.theme = BGT.state.theme === 'light' ? 'dark' : 'light';
     document.documentElement.setAttribute('data-theme', BGT.state.theme);
     BGT.persistLocal();
@@ -2222,8 +2318,35 @@
   };
 
   /* boot */
-  document.addEventListener('DOMContentLoaded', function () {
+  
+  window.addEventListener('message', function (ev) {
+    const d = ev && ev.data;
+    if (!d || d.type !== 'bgt-companion') return;
+    if (d.event === 'back' || d.event === 'close') BGT.closeCompanion();
+    if (d.event === 'home') BGT.closeCompanionTo('home');
+    if (d.event === 'log') {
+      if (d.game) BGT._activeCompanionGame = d.game;
+      else if (BGT._activeCompanion && BGT._activeCompanion.games && BGT._activeCompanion.games[0]) {
+        BGT._activeCompanionGame = BGT._activeCompanion.games[0];
+      }
+      BGT.logFromCompanion();
+    }
+    if (d.event === 'ready' && d.title) {
+      const t = document.getElementById('companionHostTitle');
+      if (t) t.textContent = d.title;
+    }
+  });
+
+document.addEventListener('DOMContentLoaded', function () {
     document.documentElement.setAttribute('data-theme', BGT.state.theme || 'dark');
+    document.querySelectorAll('[data-theme-pick]').forEach(function (b) {
+      b.classList.toggle('active', b.dataset.themePick === (BGT.state.theme || 'dark'));
+    });
+    (function () {
+      const meta = document.querySelector('meta[name="theme-color"]');
+      const colors = { dark: '#05080f', light: '#e7ecf4', glass: '#0b1220', xp: '#3a6ea5', w98: '#008080' };
+      if (meta) meta.setAttribute('content', colors[BGT.state.theme] || '#05080f');
+    })();
     BGT.applyInteractivePrefs();
     BGT.updateSyncPill(BGT.isLoggedIn() ? 'ok' : 'off');
     BGT.renderCompanionList();
