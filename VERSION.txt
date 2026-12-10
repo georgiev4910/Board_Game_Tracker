@@ -1,0 +1,4 @@
+Board Game Tracker 4.0
+Unified app: tracker + companions in one shell.
+Companions live in companions/{id}/ and open in-app (iframe embed).
+Register new ones in js/companions/registry.js — see companions/README.md.
