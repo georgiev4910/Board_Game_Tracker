@@ -310,6 +310,9 @@
     if (body.firstChild) body.insertBefore(bar, body.firstChild);
     else body.appendChild(bar);
     if (IS_EMBED) postParent('ready', { title: meta.title, accent: meta.accent });
+    /* always route tracker exits through parent */
+    window.goToTracker = function () { goTracker('home'); };
+    /* legacy headers kept (styled by suite.css); suite bar hidden if header exists */
   }
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', injectSuiteBar);

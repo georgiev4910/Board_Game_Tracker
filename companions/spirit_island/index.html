@@ -370,7 +370,15 @@ button:focus-visible, a:focus-visible, select:focus-visible {
     }
 
     function goToTracker() {
-      window.location.href = './index.html#log';
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: 'bgt-companion', event: 'home' }, '*');
+          return;
+        }
+      } catch (e) {}
+      try { window.top.location.href = '../../index.html'; } catch (e2) {
+        location.href = '../../index.html';
+      }
     }
 
     function showToast(message) {

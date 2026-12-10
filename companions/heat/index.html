@@ -704,9 +704,16 @@ button:focus-visible, a:focus-visible, select:focus-visible {
     }
 
     function goToTracker() {
-  // Замени този линк с реалния URL адрес на твоя тракер в GitHub Pages
-  window.location.href = './index.html#log';
-}
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: 'bgt-companion', event: 'home' }, '*');
+          return;
+        }
+      } catch (e) {}
+      try { window.top.location.href = '../../index.html'; } catch (e2) {
+        location.href = '../../index.html';
+      }
+    }
 
     
     function softRenderApp() {
@@ -1630,13 +1637,7 @@ button:focus-visible, a:focus-visible, select:focus-visible {
 } catch(e){} })();
 </script>
 
-<script>(function(){
- if(document.getElementById('suite-chrome')) return;
- var bar=document.createElement('div'); bar.id='suite-chrome';
- bar.style.cssText='position:fixed;bottom:calc(12px + env(safe-area-inset-bottom));right:12px;z-index:9999;display:flex;gap:8px;';
- bar.innerHTML='<a href="./index.html#log" style="padding:10px 12px;border-radius:14px;background:rgba(15,18,32,.92);color:#fff;text-decoration:none;font:800 12px/1 system-ui;border:1px solid rgba(255,255,255,.12)">📝 Log</a><a href="./index.html#randomizer" style="padding:10px 12px;border-radius:14px;background:rgba(15,18,32,.92);color:#fff;text-decoration:none;font:800 12px/1 system-ui;border:1px solid rgba(255,255,255,.12)">🎲 Rand</a>';
- document.body.appendChild(bar);
-})();</script>
+<!-- suite-chrome removed: use chrome.js bar -->
 
 </body>
 </html>

@@ -269,3 +269,88 @@ html.bgt-embed body {
 }
 .bgt-suite-bar .bgt-titles strong { color: #f8fafc !important; }
 .bgt-suite-bar .bgt-titles span { color: #94a3b8 !important; }
+
+/* Legacy companion headers → tracker-like controls */
+body > header,
+header.sticky,
+.top-header {
+  background: rgba(10, 16, 28, 0.94) !important;
+  backdrop-filter: blur(16px) !important;
+  border-bottom: 1px solid rgba(255,255,255,0.12) !important;
+  box-shadow: none !important;
+}
+body > header button,
+.top-header button,
+header button.bg-surfaceContainer,
+header button[class*="bg-"] {
+  min-height: 40px !important;
+  padding: 0 12px !important;
+  border-radius: 12px !important;
+  font-weight: 800 !important;
+  font-size: 12px !important;
+  background: rgba(255,255,255,0.08) !important;
+  border: 1px solid rgba(255,255,255,0.14) !important;
+  color: #f1f5f9 !important;
+  box-shadow: none !important;
+}
+header button[onclick*="openScoreCalculator"],
+header button[onclick*="goToTracker"],
+header a.tracker-btn {
+  background: linear-gradient(145deg, var(--accent), color-mix(in srgb, var(--accent) 65%, #000)) !important;
+  border-color: transparent !important;
+  color: #fff !important;
+}
+/* Avoid double chrome: hide injected suite bar when page already has a full header */
+body:has(> header) .bgt-suite-bar,
+body:has(header.sticky) .bgt-suite-bar {
+  display: none !important;
+}
+
+.bgt-app-header {
+  background: rgba(10, 16, 28, 0.94) !important;
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(255,255,255,0.12);
+  padding: 8px 10px;
+  padding-top: max(8px, env(safe-area-inset-top, 0px));
+}
+.bgt-app-header-inner {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 520px;
+  margin: 0 auto;
+}
+.bgt-app-header-title {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.15;
+}
+.bgt-app-header-title strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 900;
+  color: #f8fafc;
+}
+.bgt-app-header-title span {
+  font-size: 11px;
+  font-weight: 700;
+  color: #94a3b8;
+}
+.bgt-hbtn {
+  min-height: 40px;
+  min-width: 40px;
+  padding: 0 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,0.14);
+  background: rgba(255,255,255,0.08);
+  color: #f1f5f9;
+  font-weight: 800;
+  font-size: 12px;
+  cursor: pointer;
+}
+.bgt-hbtn-accent {
+  background: linear-gradient(145deg, var(--accent), color-mix(in srgb, var(--accent) 65%, #000)) !important;
+  border-color: transparent !important;
+  color: #fff !important;
+}
+.bgt-hbtn:active { transform: scale(0.96); }
