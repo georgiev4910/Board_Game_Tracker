@@ -215,12 +215,14 @@
   <!-- COMPANION HOST (in-app) -->
   <section class="screen" id="screen-companion">
     <div class="companion-host-bar" id="companionHostBar">
-      <button type="button" class="btn btn-secondary btn-compact host-exit" id="companionHomeBtn">Начало</button>
+      <button type="button" class="btn btn-secondary btn-compact host-exit" id="companionHomeBtn"
+        onclick="try{BGT.closeCompanionTo('home')}catch(e){location.hash='';location.reload()}">Начало</button>
       <div class="companion-host-title">
         <div class="cht-name" id="companionHostTitle">Companion</div>
         <div class="cht-sub" id="companionHostSub">Board Game Suite</div>
       </div>
-      <button type="button" class="btn btn-primary btn-compact host-log" id="companionLogBtn">Запис</button>
+      <button type="button" class="btn btn-primary btn-compact host-log" id="companionLogBtn"
+        onclick="try{BGT.logFromCompanion()}catch(e){BGT.go('log')}">Запис</button>
     </div>
     <div class="companion-frame-wrap">
       <div class="companion-loading" id="companionLoading"><div class="spin"></div><span>Зареждане…</span></div>

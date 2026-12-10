@@ -2336,8 +2336,12 @@
   /* boot */
   
   window.addEventListener('message', function (ev) {
-    const d = ev && ev.data;
+    let d = ev && ev.data;
+    if (typeof d === 'string') {
+      try { d = JSON.parse(d); } catch (e) { return; }
+    }
     if (!d || d.type !== 'bgt-companion') return;
+    try { console.info('[BGT] companion message', d); } catch (e) {}
     if (d.event === 'back' || d.event === 'close') {
       BGT.closeCompanionTo(BGT._companionReturnTo || 'home');
     }

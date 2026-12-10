@@ -164,8 +164,8 @@ button:focus-visible, a:focus-visible, select:focus-visible {
         <button type="button" class="bgt-hbtn" onclick="goBackStep()">←</button>
         <div class="bgt-app-header-title"><strong>Spirit Island</strong><span>Companion</span></div>
         <button type="button" class="bgt-hbtn" onclick="(function(){ try { typeof navigateTo==='function'?navigateTo('HomeScreen'):null; } catch(e) {} })()">⌂</button>
-        <button type="button" class="bgt-hbtn bgt-hbtn-accent" onclick="logToTracker()">Запис</button>
-        <button type="button" class="bgt-hbtn bgt-hbtn-accent" onclick="goToTracker()">Начало</button>
+        <button type="button" class="bgt-hbtn bgt-hbtn-accent" onclick="window.logToTracker()">Запис</button>
+        <button type="button" class="bgt-hbtn bgt-hbtn-accent" onclick="window.goToTracker()">Начало</button>
       </div>
     </header>
 
@@ -1057,26 +1057,42 @@ button:focus-visible, a:focus-visible, select:focus-visible {
 
 
 
+
 <script>
-window.goToTracker = function () {
-  try {
-    if (window.parent && window.parent !== window) {
-      parent.postMessage({ type: 'bgt-companion', event: 'home' }, '*');
-      return;
+(function () {
+  var EMBED = /(?:\?|&)embed=1(?:&|$)/.test(location.search || '') || (window.parent && window.parent !== window);
+  function gameName() {
+    var m = document.documentElement.getAttribute('data-accent') || '';
+    var map = { everdell: 'Everdell', heat: 'Heat', carcassonne: 'Каркасон', skyteam: 'Sky team', castles: 'Castles of Burgundy', spirit: 'Spirit Island' };
+    return map[m] || document.title || 'Game';
+  }
+  function send(ev, extra) {
+    var payload = Object.assign({ type: 'bgt-companion', event: ev }, extra || {});
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage(payload, '*');
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+  window.goToTracker = function () {
+    if (send('home')) return;
+    // fallback: climb to tracker index
+    var candidates = ['../../index.html', '../index.html', './index.html', '/index.html'];
+    for (var i = 0; i < candidates.length; i++) {
+      try { window.top.location.href = candidates[i]; return; } catch (e) {}
     }
-  } catch (e) {}
-  try { location.href = '../../index.html'; } catch (e2) {}
-};
-window.logToTracker = function () {
-  try {
-    if (window.parent && window.parent !== window) {
-      parent.postMessage({ type: 'bgt-companion', event: 'log', game: 'Spirit Island' }, '*');
-      return;
-    }
-  } catch (e) {}
-  window.goToTracker();
-};
+  };
+  window.logToTracker = function () {
+    if (send('log', { game: gameName() })) return;
+    window.goToTracker();
+  };
+  // also alias
+  window.goToTrackerHome = window.goToTracker;
+})();
 </script>
+
 </body>
 </html>
 
