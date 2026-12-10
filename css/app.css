@@ -1589,3 +1589,23 @@ html[data-theme="light"] .home-greet h1 {
 .home-greet { text-align: center; margin-bottom: 8px; }
 .home-greet h1 { font-size: 1.55rem; margin: 0 0 4px; }
 .home-greet p { margin: 0; color: var(--muted); font-weight: 700; font-size: 0.9rem; }
+
+body.companion-open .topbar {
+  display: none !important;
+}
+body.companion-open #screen-companion {
+  height: calc(100dvh - var(--safe-top, 0px));
+  max-height: 100dvh;
+}
+.companion-host-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: flex-end;
+  max-width: 62%;
+}
+.companion-host-actions .btn-compact {
+  padding: 8px 10px;
+  font-size: 12px;
+  min-height: 36px;
+}

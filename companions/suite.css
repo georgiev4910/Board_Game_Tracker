@@ -144,3 +144,24 @@ body.bgt-embed {
 button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible {
   outline: 2px solid var(--accent-2); outline-offset: 2px;
 }
+
+/* Embed: only parent host bar — kill all internal top bars */
+html.bgt-embed .bgt-suite-bar,
+html.bgt-embed .bgt-comp-topbar,
+html.bgt-embed .top-header,
+html.bgt-embed header.sticky,
+html.bgt-embed header.fixed,
+html.bgt-embed body > header,
+html.bgt-embed .app-header,
+html.bgt-embed #top-bar,
+html.bgt-embed .navbar,
+.bgt-embed .bgt-suite-bar,
+.bgt-embed .bgt-comp-topbar,
+.bgt-embed .top-header,
+.bgt-embed body > header,
+.bgt-embed .app-header {
+  display: none !important;
+}
+html.bgt-embed body {
+  padding-top: 0 !important;
+}

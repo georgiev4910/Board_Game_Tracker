@@ -53,6 +53,30 @@
 
   /* ---------- Companions (in-app host) ---------- */
 
+
+  BGT.postToCompanion = function (msg) {
+    const frame = document.getElementById('companionFrame');
+    if (!frame || !frame.contentWindow) return;
+    try {
+      frame.contentWindow.postMessage({ type: 'bgt-parent', action: msg }, '*');
+    } catch (e) {}
+  };
+
+  BGT.renderCompanionActions = function (c) {
+    const host = document.getElementById('companionHostActions');
+    if (!host) return;
+    const actions = (c && c.actions) || [];
+    let html = actions.map(function (a) {
+      const id = String(a.id || '').replace(/"/g, '');
+      const label = BGT.esc(a.label || a.id);
+      const msg = String(a.msg || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+      return '<button type="button" class="btn btn-secondary btn-compact" data-c-act="' + id +
+        '" onclick="BGT.postToCompanion(\'' + msg + '\')">' + label + '</button>';
+    }).join('');
+    html += '<button type="button" class="btn btn-primary btn-compact" id="companionLogBtn" onclick="BGT.logFromCompanion()">Запис</button>';
+    host.innerHTML = html;
+  };
+
   BGT.openCompanion = function (id, gameName) {
     const c = (typeof BGT.getCompanionById === 'function' && BGT.getCompanionById(id))
       || (typeof BGT.getCompanionForGame === 'function' && gameName && BGT.getCompanionForGame(gameName))
@@ -71,11 +95,12 @@
     const sub = document.getElementById('companionHostSub');
     if (title) title.textContent = c.name;
     if (sub) sub.textContent = c.short || 'Companion';
-    const bar = document.querySelector('.companion-host-bar');
+    const bar = document.getElementById('companionHostBar') || document.querySelector('.companion-host-bar');
     if (bar) {
       bar.style.borderBottomColor = c.accent || '';
-      bar.style.boxShadow = c.accent ? ('0 1px 0 ' + c.accent + '33') : '';
+      bar.style.boxShadow = c.accent ? ('inset 0 -2px 0 ' + c.accent) : '';
     }
+    BGT.renderCompanionActions(c);
 
     const frame = document.getElementById('companionFrame');
     const loading = document.getElementById('companionLoading');

@@ -258,3 +258,22 @@
   } else {
     injectSuiteBar();
   }
+
+  window.addEventListener('message', function (ev) {
+    var data = ev && ev.data;
+    if (!data || data.type !== 'bgt-parent') return;
+    var action = data.action || data.event;
+    try {
+      if (action === 'openScore' && typeof window.openScoreCalculator === 'function') window.openScoreCalculator();
+      else if (action === 'openFlights' && typeof window.openFlightLog === 'function') window.openFlightLog();
+      else if (action === 'openDice') {
+        if (typeof window.goToDiceScreen === 'function') window.goToDiceScreen();
+        else if (typeof goToDiceScreen === 'function') goToDiceScreen();
+      } else if (action === 'toggleLang') {
+        if (typeof window.bgtToggleLanguage === 'function') window.bgtToggleLanguage();
+        else if (typeof window.toggleLanguage === 'function') window.toggleLanguage();
+      } else if (action === 'embed') {
+        applyEmbedMode();
+      }
+    } catch (e) {}
+  });
