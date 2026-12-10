@@ -215,6 +215,24 @@
       return '<select class="h2h-name-select" onchange="BGT.setHomeH2HSide(\'' + side + '\', this.value)">' + opts + '</select>';
     }
 
+    /* last 1v1 between a,b for rematch */
+    let lastGame = '';
+    for (let i = 0; i < (BGT.state.gameLogs || []).length; i++) {
+      const l = BGT.state.gameLogs[i];
+      if (l.type === 'coop') continue;
+      const keys = Object.keys(l.scores || {});
+      if (keys.length === 2 && keys.indexOf(a) !== -1 && keys.indexOf(b) !== -1) {
+        lastGame = l.game || '';
+        break;
+      }
+    }
+    let rematch = '';
+    if (lastGame) {
+      const gSafe = String(lastGame).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+      rematch = '<button type="button" class="btn btn-secondary btn-compact" style="width:100%;margin-top:10px" onclick="BGT.quickLog(\'' +
+        gSafe + '\')">Реванш · ' + BGT.esc(lastGame) + '</button>';
+    }
+
     return '<div class="panel"><h3>Head-to-head</h3>' +
       '<div class="home-h2h">' +
       '<div>' + nameSelect('left', a) + '<div class="sub">' + aw + ' победи</div></div>' +
@@ -222,7 +240,8 @@
       '<div>' + nameSelect('right', b) + '<div class="sub">' + bw + ' победи</div></div>' +
       '</div>' +
       '<div class="home-h2h-bar"><i style="width:' + pct + '%"></i></div>' +
-      '<div class="hint" style="margin-top:8px">' + n + ' директни 1v1</div></div>';
+      '<div class="hint" style="margin-top:8px">' + n + ' директни 1v1</div>' +
+      rematch + '</div>';
   };
 
   BGT.renderHomeWinsTable = function () {
@@ -319,7 +338,18 @@
       main.innerHTML = mode === 'table' ? BGT.renderHomeWinsTable() : BGT.renderHomeH2H();
     }
 
-    /* hero only if explicitly enabled */
+    /* weekly one-liner under main */
+    let weekEl = document.getElementById('homeWeekLine');
+    if (!weekEl) {
+      weekEl = document.createElement('div');
+      weekEl.id = 'homeWeekLine';
+      weekEl.className = 'home-week-line';
+      const cta = document.querySelector('.home-cta');
+      if (cta && cta.parentNode) cta.parentNode.insertBefore(weekEl, cta);
+      else if (main && main.parentNode) main.parentNode.appendChild(weekEl);
+    }
+    if (weekEl) weekEl.innerHTML = BGT.renderWeekLine(can, scoped);
+
     const stage = document.getElementById('heroStage');
     if (stage) {
       const on = !!BGT.state.interactiveHero;
@@ -328,6 +358,30 @@
     }
 
     BGT.renderProfileChip();
+  };
+
+  BGT.renderWeekLine = function (can, scoped) {
+    if (!can || !scoped || !scoped.length) return '';
+    const now = Date.now();
+    const week = scoped.filter(function (l) {
+      const t = new Date(l.date || 0).getTime();
+      return t && (now - t) < 7 * 24 * 3600 * 1000;
+    });
+    if (!week.length) return '<span class="muted">Тази седмица още няма партии</span>';
+    const wins = {};
+    week.forEach(function (l) {
+      if (l.type === 'coop') return;
+      BGT.getPvpWinners(l).forEach(function (p) {
+        wins[p] = (wins[p] || 0) + 1;
+      });
+    });
+    let top = null, topN = 0;
+    Object.keys(wins).forEach(function (p) {
+      if (wins[p] > topN) { topN = wins[p]; top = p; }
+    });
+    let text = 'Тази седмица · ' + week.length + (week.length === 1 ? ' партия' : ' партии');
+    if (top) text += ' · води ' + top + ' (' + topN + ')';
+    return BGT.esc(text);
   };
 
   BGT.openMyStats = function () {
@@ -517,12 +571,34 @@
     BGT.state.gameLogs = [entry].concat(BGT.state.gameLogs || []);
     const comp = entry.type === 'coop' ? (entry.participants || []) : Object.keys(entry.scores || {});
     BGT.saveLastComposition(comp);
+    BGT._lastSavedLogId = entry.id;
     BGT.saveAll();
-    BGT.toast('✓ Партията е записана!');
+    BGT.toast('✓ Записана · ' + entry.game, null, {
+      duration: 8000,
+      actionLabel: 'Отмени',
+      action: function () { BGT.undoLastLog(); }
+    });
     BGT.renderLogPlayers();
     document.getElementById('logGameSelect').value = '';
     if (dateEl) dateEl.value = '';
     BGT.updateSyncPill('local');
+    if (typeof BGT.renderHome === 'function') BGT.renderHome();
+  };
+
+  BGT.undoLastLog = function () {
+    const id = BGT._lastSavedLogId;
+    if (!id) return BGT.toast('Няма какво да отмениш', 'info');
+    const before = (BGT.state.gameLogs || []).length;
+    BGT.state.gameLogs = (BGT.state.gameLogs || []).filter(function (l) { return l.id !== id; });
+    if (BGT.state.gameLogs.length === before) {
+      return BGT.toast('Записът вече не е наличен', 'info');
+    }
+    if (typeof BGT.markLogDeleted === 'function') BGT.markLogDeleted(id);
+    BGT._lastSavedLogId = null;
+    BGT.saveAll();
+    BGT.toast('Записът е отменен', 'info');
+    if (typeof BGT.renderHome === 'function') BGT.renderHome();
+    if (typeof BGT.renderStatsBody === 'function') BGT.renderStatsBody();
   };
 
   /* ---------- Randomizer ---------- */
@@ -599,20 +675,43 @@
     }).join('');
   };
 
+  BGT.countRandPool = function () {
+    const mode = BGT.state.randMode || 'all';
+    let names = BGT.getActiveGames();
+    if (mode === 'pvp' || mode === 'coop') {
+      names = names.filter(function (g) { return BGT.state.myGamesObj[g] === mode; });
+    }
+    names = names.filter(function (g) {
+      return BGT.gameSupportsPlayers(g, BGT.state.randPlayers);
+    });
+    return names;
+  };
+
   BGT.renderRandom = function () {
-    /* chips state */
+    if (!BGT.state.randMode) BGT.state.randMode = 'all';
     document.querySelectorAll('[data-rand-pl]').forEach(function (b) {
       b.classList.toggle('active', String(b.dataset.randPl) === String(BGT.state.randPlayers));
     });
     document.querySelectorAll('[data-rand-pri]').forEach(function (b) {
       b.classList.toggle('active', String(b.dataset.randPri) === String(BGT.state.randPriority));
     });
+    document.querySelectorAll('[data-rand-mode]').forEach(function (b) {
+      b.classList.toggle('active', String(b.dataset.randMode) === String(BGT.state.randMode || 'all'));
+    });
+    const pool = BGT.countRandPool();
+    const hint = document.getElementById('randPoolHint');
+    if (hint) {
+      hint.textContent = pool.length
+        ? (pool.length + ' игри в пула с тези филтри')
+        : 'Няма игри за тези филтри — смени броя играчи или типа';
+    }
   };
 
   BGT.rollGame = function (mode) {
-    const me = BGT.getMyLinkedPlayer();
+    if (mode == null || mode === undefined) mode = BGT.state.randMode || 'all';
+    else BGT.state.randMode = mode;
+    BGT.renderRandom();
     let names = BGT.getActiveGames();
-    /* filter by mode */
     if (mode === 'pvp' || mode === 'coop') {
       names = names.filter(function (g) { return BGT.state.myGamesObj[g] === mode; });
     }
@@ -733,7 +832,6 @@
 
   /* ---------- Shelf (collection) ---------- */
   BGT.renderShelf = function () {
-    /* Рафтът е опростен: една колекция = активните игри в Игри */
     BGT.go('library');
   };
 
@@ -1168,12 +1266,34 @@
     BGT.state.gameLogs = [entry].concat(BGT.state.gameLogs || []);
     const comp = entry.type === 'coop' ? (entry.participants || []) : Object.keys(entry.scores || {});
     BGT.saveLastComposition(comp);
+    BGT._lastSavedLogId = entry.id;
     BGT.saveAll();
-    BGT.toast('✓ Партията е записана!');
+    BGT.toast('✓ Записана · ' + entry.game, null, {
+      duration: 8000,
+      actionLabel: 'Отмени',
+      action: function () { BGT.undoLastLog(); }
+    });
     BGT.renderLogPlayers();
     document.getElementById('logGameSelect').value = '';
     if (dateEl) dateEl.value = '';
     BGT.updateSyncPill('local');
+    if (typeof BGT.renderHome === 'function') BGT.renderHome();
+  };
+
+  BGT.undoLastLog = function () {
+    const id = BGT._lastSavedLogId;
+    if (!id) return BGT.toast('Няма какво да отмениш', 'info');
+    const before = (BGT.state.gameLogs || []).length;
+    BGT.state.gameLogs = (BGT.state.gameLogs || []).filter(function (l) { return l.id !== id; });
+    if (BGT.state.gameLogs.length === before) {
+      return BGT.toast('Записът вече не е наличен', 'info');
+    }
+    if (typeof BGT.markLogDeleted === 'function') BGT.markLogDeleted(id);
+    BGT._lastSavedLogId = null;
+    BGT.saveAll();
+    BGT.toast('Записът е отменен', 'info');
+    if (typeof BGT.renderHome === 'function') BGT.renderHome();
+    if (typeof BGT.renderStatsBody === 'function') BGT.renderStatsBody();
   };
 
   /* ---------- Randomizer ---------- */
@@ -1250,20 +1370,43 @@
     }).join('');
   };
 
+  BGT.countRandPool = function () {
+    const mode = BGT.state.randMode || 'all';
+    let names = BGT.getActiveGames();
+    if (mode === 'pvp' || mode === 'coop') {
+      names = names.filter(function (g) { return BGT.state.myGamesObj[g] === mode; });
+    }
+    names = names.filter(function (g) {
+      return BGT.gameSupportsPlayers(g, BGT.state.randPlayers);
+    });
+    return names;
+  };
+
   BGT.renderRandom = function () {
-    /* chips state */
+    if (!BGT.state.randMode) BGT.state.randMode = 'all';
     document.querySelectorAll('[data-rand-pl]').forEach(function (b) {
       b.classList.toggle('active', String(b.dataset.randPl) === String(BGT.state.randPlayers));
     });
     document.querySelectorAll('[data-rand-pri]').forEach(function (b) {
       b.classList.toggle('active', String(b.dataset.randPri) === String(BGT.state.randPriority));
     });
+    document.querySelectorAll('[data-rand-mode]').forEach(function (b) {
+      b.classList.toggle('active', String(b.dataset.randMode) === String(BGT.state.randMode || 'all'));
+    });
+    const pool = BGT.countRandPool();
+    const hint = document.getElementById('randPoolHint');
+    if (hint) {
+      hint.textContent = pool.length
+        ? (pool.length + ' игри в пула с тези филтри')
+        : 'Няма игри за тези филтри — смени броя играчи или типа';
+    }
   };
 
   BGT.rollGame = function (mode) {
-    const me = BGT.getMyLinkedPlayer();
+    if (mode == null || mode === undefined) mode = BGT.state.randMode || 'all';
+    else BGT.state.randMode = mode;
+    BGT.renderRandom();
     let names = BGT.getActiveGames();
-    /* filter by mode */
     if (mode === 'pvp' || mode === 'coop') {
       names = names.filter(function (g) { return BGT.state.myGamesObj[g] === mode; });
     }
@@ -1384,7 +1527,6 @@
 
   /* ---------- Shelf (collection) ---------- */
   BGT.renderShelf = function () {
-    /* Рафтът е опростен: една колекция = активните игри в Игри */
     BGT.go('library');
   };
 

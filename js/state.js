@@ -35,6 +35,7 @@
     homeH2HRight: localStorage.getItem('bgHomeH2HRight') || '',
     currentLogFilter: 'pvp',
     randPlayers: 'all',
+    randMode: 'all',
     randPriority: '0',
     interactiveDice: localStorage.getItem('bgInteractiveDice') !== '0',
     interactiveHero: localStorage.getItem('bgInteractiveHero') === '1',
@@ -222,17 +223,31 @@
     });
   };
 
-  BGT.toast = function (msg, type) {
+  BGT.toast = function (msg, type, opts) {
+    opts = opts || {};
     const host = document.getElementById('toastHost');
     if (!host) return;
     const el = document.createElement('div');
-    el.className = 'toast' + (type === 'info' ? ' toast-info' : '');
-    el.textContent = msg;
+    el.className = 'toast' + (type === 'info' ? ' toast-info' : '') + (opts.action ? ' toast-action' : '');
+    if (opts.action && opts.actionLabel) {
+      el.innerHTML = '<span class="toast-msg"></span> <button type="button" class="toast-btn"></button>';
+      el.querySelector('.toast-msg').textContent = msg;
+      const btn = el.querySelector('.toast-btn');
+      btn.textContent = opts.actionLabel;
+      btn.addEventListener('click', function () {
+        try { opts.action(); } catch (e) {}
+        el.remove();
+      });
+    } else {
+      el.textContent = msg;
+    }
     host.appendChild(el);
+    const ms = opts.duration || (opts.action ? 8000 : 2600);
     setTimeout(function () {
+      if (!el.parentNode) return;
       el.style.opacity = '0';
       setTimeout(function () { el.remove(); }, 280);
-    }, 2600);
+    }, ms);
   };
 
   BGT.formatDate = function (d) {
