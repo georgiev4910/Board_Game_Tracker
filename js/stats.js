@@ -514,20 +514,29 @@
     });
     html += '</tr></thead><tbody>';
 
+        const viewer = me();
     games.forEach(function (g) {
       const row = gamesMap[g];
       const vals = players.map(function (p) { return row.wins[p] || 0; });
       const max = Math.max.apply(null, vals.concat([0]));
       const leadCount = max > 0 ? vals.filter(function (v) { return v === max; }).length : 0;
+      const viewerWins = viewer ? (row.wins[viewer] || 0) : 0;
+      const iLead = viewer && max > 0 && viewerWins === max && leadCount === 1;
+      const iTieLead = viewer && max > 0 && viewerWins === max && leadCount > 1;
+      const mark = iLead ? '<span class="win-mark" title="Ти водиш">🏆</span>' : (iTieLead ? '<span class="win-mark tie" title="Равенство начело">🤝</span>' : '');
       const gSafe = String(g).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-      html += '<tr>';
+      html += '<tr class="' + (iLead ? 'row-my-lead' : (iTieLead ? 'row-my-tie' : '')) + '">';
       html += '<td class="col-game"><button type="button" class="game-stat-btn" onclick="BGT.openStatsGameDetail(\'' + gSafe + '\')">' +
-        BGT.esc(g) + '<span class="g-n">' + row.n + ' парт.</span></button></td>';
+        mark + BGT.esc(g) + '<span class="g-n">' + row.n + ' парт.</span></button></td>';
       players.forEach(function (p, i) {
         const v = vals[i];
         let cls = '';
         if (max > 0 && v === max) cls = leadCount > 1 ? 'tie' : 'lead';
-        html += '<td class="' + cls + '">' + v + '</td>';
+        if (viewer && p === viewer && max > 0 && v === max) cls += (leadCount === 1 ? ' my-cup' : ' my-tie');
+        let cell = String(v);
+        if (viewer && p === viewer && max > 0 && v === max && leadCount === 1) cell = '🏆 ' + v;
+        else if (viewer && p === viewer && max > 0 && v === max && leadCount > 1) cell = '🤝 ' + v;
+        html += '<td class="' + cls + '">' + cell + '</td>';
       });
       html += '</tr>';
     });
@@ -680,10 +689,36 @@
     /* breakdown by game */
     if (byArr.length) {
       html += '<div class="panel"><h3>По всяка игра</h3>';
-      byArr.sort(function (a, b) { return b.n - a.n; }).forEach(function (x) {
+            byArr.sort(function (a, b) { return b.n - a.n; }).forEach(function (x) {
         const gSafe = String(x.game).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-        html += '<div class="list-row list-tap" onclick="BGT.openStatsGameDetail(\'' + gSafe + '\')">' +
-          '<div class="meta"><div class="title">' + BGT.esc(x.game) + '</div>' +
+        /* leader among all players for this game? */
+        let myLead = false, myTie = false;
+        try {
+          const allP = allPlayersFromLogs();
+          const winsByP = {};
+          allP.forEach(function (p) { winsByP[p] = 0; });
+          (BGT.getScopedLogs() || []).forEach(function (l) {
+            if (l.game !== x.game) return;
+            if (l.type === 'coop') {
+              if (l.coopResult === 'win') (l.participants || []).forEach(function (p) {
+                if (winsByP[p] != null) winsByP[p]++;
+              });
+            } else {
+              BGT.getPvpWinners(l).forEach(function (p) {
+                if (winsByP[p] != null) winsByP[p]++;
+              });
+            }
+          });
+          const myW = winsByP[sel] || 0;
+          const maxW = Math.max.apply(null, allP.map(function (p) { return winsByP[p] || 0; }).concat([0]));
+          const leaders = allP.filter(function (p) { return (winsByP[p] || 0) === maxW && maxW > 0; });
+          myLead = maxW > 0 && myW === maxW && leaders.length === 1;
+          myTie = maxW > 0 && myW === maxW && leaders.length > 1;
+        } catch (e) {}
+        const badge = myLead ? '<span class="win-mark">🏆</span> ' : (myTie ? '<span class="win-mark tie">🤝</span> ' : '');
+        const rowCls = myLead ? ' row-my-lead' : (myTie ? ' row-my-tie' : '');
+        html += '<div class="list-row list-tap' + rowCls + '" onclick="BGT.openStatsGameDetail(\'' + gSafe + '\')">' +
+          '<div class="meta"><div class="title">' + badge + BGT.esc(x.game) + '</div>' +
           '<div class="sub">' + x.w + 'W · ' + x.l + 'L · ' + x.rate + '%</div></div>' +
           '<div class="sheet-score">' + x.n + '</div></div>';
       });

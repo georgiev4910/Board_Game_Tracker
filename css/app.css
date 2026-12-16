@@ -2100,3 +2100,32 @@ html[data-glass="on"][data-theme="light"] .bottom-nav {
 .home-detail-row .t { font-weight: 800; color: var(--text); }
 .home-detail-row .s { font-size: 12px; color: var(--muted); font-weight: 600; margin-top: 2px; }
 .home-detail-row .n { font-weight: 900; color: var(--accent-2); white-space: nowrap; }
+
+/* My lead markers in stats */
+.win-mark {
+  display: inline-block;
+  margin-right: 4px;
+  font-size: 14px;
+  vertical-align: middle;
+}
+.win-mark.tie { opacity: .9; }
+tr.row-my-lead td.col-game .game-stat-btn,
+.list-row.row-my-lead .title {
+  color: var(--accent-2);
+}
+tr.row-my-lead {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+tr.row-my-tie {
+  background: color-mix(in srgb, #fbbf24 10%, transparent);
+}
+.list-row.row-my-lead {
+  border-left: 3px solid var(--accent);
+  padding-left: 10px;
+}
+.list-row.row-my-tie {
+  border-left: 3px solid #fbbf24;
+  padding-left: 10px;
+}
+td.my-cup { font-weight: 900; }
+td.my-tie { font-weight: 800; color: #fbbf24 !important; }
