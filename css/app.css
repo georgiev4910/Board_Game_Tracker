@@ -385,8 +385,6 @@ html[data-theme="light"] .bottom-nav button.active {
 }
 .bottom-nav button.active img { opacity: 1; filter: none; }
 /* kill raised center orb asymmetry */
-.bottom-nav .nav-log-main,
-.bottom-nav .nav-home-main { top: 0 !important; }
 .bottom-nav .nav-log-orb {
   width: 28px !important;
   height: 28px !important;
@@ -1150,30 +1148,7 @@ html[data-theme="light"] .hero-result {
 }
 body:not(.bgt-admin) #logSheetDelete { display: none !important; }
 
-/* Center log CTA in bottom nav */
-.bottom-nav .nav-log-main {
-  position: relative;
-  top: -10px;
-}
-.bottom-nav .nav-log-orb {
-  width: 52px;
-  height: 52px;
-  border-radius: 18px;
-  display: grid;
-  place-items: center;
-  background: linear-gradient(145deg, #22c55e, #15803d);
-  box-shadow: 0 8px 24px rgba(34,197,94,.45), 0 0 0 3px rgba(34,197,94,.2);
-  margin-bottom: 2px;
-}
-.bottom-nav .nav-log-orb .icon {
-  width: 28px;
-  height: 28px;
-  filter: none;
-}
-.bottom-nav button[data-nav="log"].active .nav-log-orb,
-.bottom-nav .nav-log-main.active .nav-log-orb {
-  box-shadow: 0 10px 28px rgba(34,197,94,.55), 0 0 0 3px rgba(251,191,36,.35);
-}
+/* nav buttons equal — no raised center */
 .stats-tabs { margin-bottom: 12px; }
 
 .home-wins-table {
@@ -2200,4 +2175,128 @@ td.my-tie { font-weight: 800; color: #fbbf24 !important; }
 }
 @media (min-width: 400px) {
   .quick-links.ql-5 { grid-template-columns: 1fr 1fr; }
+}
+
+/* === FINAL bottom nav equality === */
+.bottom-nav {
+  align-items: center !important;
+  padding: 8px !important;
+}
+.bottom-nav button,
+.bottom-nav button.nav-item,
+.bottom-nav button.nav-home-main,
+.bottom-nav button.nav-log-main {
+  top: 0 !important;
+  transform: none !important;
+  height: 52px !important;
+  min-height: 52px !important;
+  max-height: 52px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 3px !important;
+  padding: 6px 2px !important;
+  align-self: center !important;
+}
+.bottom-nav .nav-log-orb {
+  width: 22px !important;
+  height: 22px !important;
+  margin: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+.bottom-nav .nav-ico {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  line-height: 0;
+}
+.bottom-nav .nav-ico img,
+.bottom-nav button img.icon {
+  width: 20px !important;
+  height: 20px !important;
+  display: block;
+}
+.bottom-nav .nav-lbl {
+  line-height: 1.1;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+/* Quick links — one row of five */
+.quick-links {
+  display: grid !important;
+  grid-template-columns: repeat(5, 1fr) !important;
+  gap: 8px !important;
+  flex-direction: unset !important;
+}
+.quick-links .ql {
+  flex-direction: column !important;
+  justify-content: center !important;
+  align-items: center !important;
+  text-align: center !important;
+  gap: 6px !important;
+  padding: 12px 6px !important;
+  min-height: 72px !important;
+  width: auto !important;
+  font-size: 11px !important;
+}
+.quick-links .ql span {
+  flex: none !important;
+  line-height: 1.15;
+}
+.quick-links .ql .icon {
+  width: 22px;
+  height: 22px;
+}
+
+/* H2H bar — more dimensional */
+.home-h2h-bar {
+  height: 14px !important;
+  border-radius: 99px !important;
+  margin-top: 14px !important;
+  overflow: hidden !important;
+  display: flex !important;
+  background: rgba(0,0,0,.35) !important;
+  box-shadow:
+    inset 0 2px 4px rgba(0,0,0,.45),
+    inset 0 -1px 0 rgba(255,255,255,.06),
+    0 4px 12px rgba(0,0,0,.2) !important;
+  border: 1px solid rgba(255,255,255,.08);
+  position: relative;
+}
+.home-h2h-bar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgba(255,255,255,.14), transparent 45%, rgba(0,0,0,.12));
+  pointer-events: none;
+}
+.home-h2h-bar .h2h-seg {
+  display: block;
+  height: 100%;
+  min-width: 4px;
+  position: relative;
+  z-index: 0;
+}
+.home-h2h-bar .h2h-seg.win {
+  background: linear-gradient(180deg, #4ade80, #16a34a 55%, #15803d) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.25);
+}
+.home-h2h-bar .h2h-seg.lose {
+  background: linear-gradient(180deg, #f87171, #dc2626 55%, #b91c1c) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.18);
+}
+.home-h2h-bar .h2h-seg.tie {
+  background: linear-gradient(180deg, #fbbf24, #d97706 55%, #b45309) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.2);
+}
+html[data-theme="light"] .home-h2h-bar {
+  background: rgba(15,23,42,.08) !important;
+  border-color: rgba(15,23,42,.1);
+  box-shadow: inset 0 2px 3px rgba(15,23,42,.08), 0 2px 8px rgba(15,23,42,.06) !important;
 }
