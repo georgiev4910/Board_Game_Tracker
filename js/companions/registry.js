@@ -11,7 +11,7 @@
       accent: '#16a34a',
       path: './companions/everdell/index.html',
       games: ['Everdell', 'Everdell Pearlbrook', 'Everdell Spirecrest', 'Everdell Newleaf'],
-      icon: './icons/game-everdell.svg',
+      icon: './icons/game-everdell.jpg',
       actions: [
         { id: 'score', label: 'Точки', msg: 'openScore' },
         { id: 'lang', label: 'BG/EN', msg: 'toggleLang' }
@@ -25,7 +25,7 @@
       accent: '#ef4444',
       path: './companions/heat/index.html',
       games: ['Heat', 'Heat: Pedal to the Metal'],
-      icon: './icons/game-heat.svg',
+      icon: './icons/game-heat.jpg',
       actions: [
         { id: 'lang', label: 'BG/EN', msg: 'toggleLang' }
       ]
@@ -38,7 +38,7 @@
       accent: '#eab308',
       path: './companions/carcassonne/index.html',
       games: ['Carcassonne', 'Каркасон'],
-      icon: './icons/game-carc.svg',
+      icon: './icons/game-carcassonne.jpg',
       actions: [
         { id: 'lang', label: 'BG/EN', msg: 'toggleLang' }
       ]
@@ -51,7 +51,7 @@
       accent: '#0ea5e9',
       path: './companions/skyteam/index.html',
       games: ['Sky Team', 'Sky team'],
-      icon: './icons/game-sky.svg',
+      icon: './icons/game-sky.jpg',
       actions: [
         { id: 'flights', label: 'Писти', msg: 'openFlights' },
         { id: 'lang', label: 'BG/EN', msg: 'toggleLang' }
@@ -65,7 +65,7 @@
       accent: '#e11d48',
       path: './companions/castles/index.html',
       games: ['The Castles of Burgundy', 'Castles of Burgundy'],
-      icon: './icons/game-castle.svg',
+      icon: './icons/game-castles.jpg',
       actions: [
         { id: 'dice', label: 'Зарове', msg: 'openDice' }
       ]
@@ -78,7 +78,7 @@
       accent: '#14b8a6',
       path: './companions/spirit_island/index.html',
       games: ['Spirit Island'],
-      icon: './icons/game-spirit.svg',
+      icon: './icons/game-spirit.jpg',
       actions: [
         { id: 'lang', label: 'BG/EN', msg: 'toggleLang' }
       ]

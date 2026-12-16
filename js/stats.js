@@ -771,33 +771,8 @@
       });
       html += '<div class="field" style="margin-top:10px"><label>Игра</label><select onchange="BGT.setDetailGame(this.value)">';
       html += '<option value="">— Избери —</option>';
-      const viewer = me();
       html += games.map(function (g) {
-        let prefix = '';
-        if (viewer) {
-          try {
-            const winsByP = {};
-            allPlayersFromLogs().forEach(function (p) { winsByP[p] = 0; });
-            (BGT.getScopedLogs() || []).forEach(function (l) {
-              if (l.game !== g) return;
-              if (l.type === 'coop') {
-                if (l.coopResult === 'win') (l.participants || []).forEach(function (p) {
-                  if (winsByP[p] != null) winsByP[p]++;
-                });
-              } else {
-                BGT.getPvpWinners(l).forEach(function (p) {
-                  if (winsByP[p] != null) winsByP[p]++;
-                });
-              }
-            });
-            const myW = winsByP[viewer] || 0;
-            const maxW = Math.max.apply(null, Object.keys(winsByP).map(function (p) { return winsByP[p]; }).concat([0]));
-            const nLead = Object.keys(winsByP).filter(function (p) { return winsByP[p] === maxW && maxW > 0; }).length;
-            if (maxW > 0 && myW === maxW && nLead === 1) prefix = '🏆 ';
-            else if (maxW > 0 && myW === maxW && nLead > 1) prefix = '🤝 ';
-          } catch (e) {}
-        }
-        return '<option value="' + BGT.esc(g) + '"' + (g === BGT._detailGame ? ' selected' : '') + '>' + prefix + BGT.esc(g) + '</option>';
+        return '<option value="' + BGT.esc(g) + '"' + (g === BGT._detailGame ? ' selected' : '') + '>' + BGT.esc(g) + '</option>';
       }).join('');
       html += '</select></div>';
       if (!BGT._detailGame) {
@@ -808,31 +783,47 @@
       html += '<div class="hint">' + gLogs.length + ' партии</div>';
       html += gLogs.map(function (l) {
         let sub = BGT.formatDate(l.date);
-        if (l.type === 'coop') sub += ' · ' + (l.coopResult === 'win' ? 'Успех' : 'Неуспех') + ' · ' + (l.participants || []).join(', ');
-        else {
+        const viewer = me();
+        let iWon = false;
+        if (l.type === 'coop') {
+          sub += ' · ' + (l.coopResult === 'win' ? 'Успех' : 'Неуспех') + ' · ' + (l.participants || []).join(', ');
+          iWon = viewer && l.coopResult === 'win' && (l.participants || []).indexOf(viewer) !== -1;
+        } else {
           const sc = Object.entries(l.scores || {}).map(function (e) { return e[0] + ' ' + e[1]; }).join(' · ');
           sub += ' · ' + sc;
+          iWon = viewer && BGT.getPvpWinners(l).indexOf(viewer) !== -1;
         }
+        const badge = iWon ? '<span class="win-mark" title="Победа">🏆</span> ' : '';
+        const rowCls = iWon ? ' row-my-lead' : '';
         const id = String(l.id || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-        return '<div class="list-row list-tap" onclick="BGT.openLogSheet(\'' + id + '\')"><div class="meta"><div class="title">' +
-          BGT.esc(l.game) + '</div><div class="sub">' + BGT.esc(sub) + '</div></div><span class="chev">›</span></div>';
+        return '<div class="list-row list-tap' + rowCls + '" onclick="BGT.openLogSheet(\'' + id + '\')"><div class="meta"><div class="title">' +
+          badge + BGT.esc(l.game) + '</div><div class="sub">' + BGT.esc(sub) + '</div></div><span class="chev">›</span></div>';
       }).join('') || '<div class="empty">Няма</div>';
       html += '</div>';
       return html;
     }
 
     html += '<div class="hint" style="margin-top:8px">' + list.length + ' партии · тап за детайл</div>';
-    html += list.slice(0, 80).map(function (l) {
-      let sub = BGT.formatDate(l.date);
-      if (l.type === 'coop') sub += ' · ' + (l.coopResult === 'win' ? 'Успех' : 'Неуспех');
-      else {
-        const w = BGT.getPvpWinners(l);
-        if (w.length) sub += ' · 🏆 ' + w.join(', ');
-      }
-      const id = String(l.id || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-      return '<div class="list-row list-tap" onclick="BGT.openLogSheet(\'' + id + '\')"><div class="meta"><div class="title">' +
-        BGT.esc(l.game) + '</div><div class="sub">' + BGT.esc(sub) + '</div></div><span class="chev">›</span></div>';
-    }).join('') || '<div class="empty">Няма записи</div>';
+    html += (function () {
+      const viewer = me();
+      return list.slice(0, 80).map(function (l) {
+        let sub = BGT.formatDate(l.date);
+        let iWon = false;
+        if (l.type === 'coop') {
+          sub += ' · ' + (l.coopResult === 'win' ? 'Успех' : 'Неуспех');
+          iWon = viewer && l.coopResult === 'win' && (l.participants || []).indexOf(viewer) !== -1;
+        } else {
+          const w = BGT.getPvpWinners(l);
+          if (w.length) sub += ' · ' + w.join(', ');
+          iWon = viewer && w.indexOf(viewer) !== -1;
+        }
+        const badge = iWon ? '<span class="win-mark" title="Победа">🏆</span> ' : '';
+        const rowCls = iWon ? ' row-my-lead' : '';
+        const id = String(l.id || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        return '<div class="list-row list-tap' + rowCls + '" onclick="BGT.openLogSheet(\'' + id + '\')"><div class="meta"><div class="title">' +
+          badge + BGT.esc(l.game) + '</div><div class="sub">' + BGT.esc(sub) + '</div></div><span class="chev">›</span></div>';
+      }).join('') || '<div class="empty">Няма записи</div>';
+    })();
     html += '</div>';
     return html;
   }
