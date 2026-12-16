@@ -212,6 +212,20 @@
   </section>
 
 
+
+  <!-- COMPANIONS HUB -->
+  <section class="screen" id="screen-companions">
+    <div class="companions-hero">
+      <div class="companions-hero-text">
+        <div class="eyebrow">Board Game Suite</div>
+        <h1>Companions</h1>
+        <p>Помощници за масата — правила, генератори и инструменти за любимите игри.</p>
+      </div>
+    </div>
+    <div class="companions-grid" id="companionList"></div>
+    <div class="hint" style="text-align:center;margin-top:8px">Избери игра, за да отвориш companion</div>
+  </section>
+
   <!-- COMPANION HOST (in-app) -->
   <section class="screen" id="screen-companion">
     <div class="companion-host-bar" id="companionHostBar">
@@ -302,14 +316,10 @@
       </div>
     </div>
 
-    <div class="acc" id="accApps">
-      <button type="button" class="acc-h" onclick="BGT.toggleAcc('accApps')"><span>Companion apps</span><i>▾</i></button>
-      <div class="acc-b">
-        <div class="companion-grid" id="companionList"></div>
-      </div>
+    <div class="panel" style="margin-bottom:12px">
+      <button type="button" class="btn btn-secondary" style="width:100%" onclick="BGT.go('companions')">Отвори Companions</button>
     </div>
-
-    <div class="acc" id="accWidgets">
+<div class="acc" id="accWidgets">
       <button type="button" class="acc-h" onclick="BGT.toggleAcc('accWidgets');BGT.renderStatsCustomize()"><span>Статистика · widgets</span><i>▾</i></button>
       <div class="acc-b">
         <div class="hint">Кои блокове да се показват в таб „Играч“ и редът им.</div>

@@ -8,13 +8,9 @@
     if (id === 'companions') {
       BGT._currentScreen = 'companions';
       document.querySelectorAll('.screen').forEach(function (s) {
-        s.classList.toggle('active', s.id === 'screen-more');
+        s.classList.toggle('active', s.id === 'screen-companions');
       });
       if (typeof BGT.renderBottomNav === 'function') BGT.renderBottomNav();
-      document.querySelectorAll('.acc.open').forEach(function (a) { a.classList.remove('open'); });
-      const apps = document.getElementById('accApps');
-      if (apps) apps.classList.add('open');
-      BGT.renderMore();
       BGT.renderCompanionList();
       window.scrollTo(0, 0);
       return;
@@ -87,7 +83,7 @@
     }
     BGT._companionReturnTo = BGT._currentScreen && BGT._currentScreen !== 'companion'
       ? BGT._currentScreen
-      : 'companions';
+      : 'companions';  /* hub page */
     BGT._activeCompanion = c;
     BGT._activeCompanionGame = gameName || (c.games && c.games[0]) || c.name;
 
@@ -228,7 +224,7 @@
   BGT.getNavSlots = function () {
     const count = Math.min(5, Math.max(1, Number(BGT.state.navCount) || 3));
     let slots = (BGT.state.navSlots || []).slice();
-    const defaults = ['random', 'home', 'stats', 'log', 'more'];
+    const defaults = ['random', 'home', 'companions', 'log', 'more'];
     while (slots.length < 5) slots.push(defaults[slots.length] || 'home');
     return slots.slice(0, count);
   };
@@ -935,13 +931,19 @@
     }
     cbox.innerHTML = list.map(function (c) {
       const id = BGT.esc(c.id || '');
-      return '<button type="button" class="companion-card tone-' + BGT.esc(c.tone || '') +
-        '" onclick="BGT.openCompanion(\'' + id + '\')">' +
-        (c.icon ? '<img class="icon" src="' + BGT.esc(c.icon) + '" alt="">' : '') +
-        '<div class="meta"><div class="title">' + BGT.esc(c.name) + '</div>' +
-        '<div class="sub">' + BGT.esc(c.short || '') + '</div></div></button>';
+      const accent = BGT.esc(c.accent || '');
+      const icon = c.icon ? '<img class="c-icon" src="' + BGT.esc(c.icon) + '" alt="">' : '<div class="c-icon emoji">🎲</div>';
+      return '<button type="button" class="companion-tile" style="--c-accent:' + accent + '" onclick="BGT.openCompanion(\'' + id + '\')">' +
+        '<div class="c-badge">' + icon + '</div>' +
+        '<div class="c-body">' +
+          '<div class="c-title">' + BGT.esc(c.name) + '</div>' +
+          '<div class="c-sub">' + BGT.esc(c.short || 'Companion') + '</div>' +
+        '</div>' +
+        '<div class="c-go">→</div>' +
+      '</button>';
     }).join('');
   };
+
 
   BGT.countRandPool = function () {
     const mode = BGT.state.randMode || 'all';
@@ -1624,23 +1626,7 @@
 
   /* getCompanionForGame: registry.js */
 
-  BGT.renderCompanionList = function () {
-    const cbox = document.getElementById('companionList');
-    if (!cbox) return;
-    const list = BGT.COMPANION_REGISTRY || BGT.COMPANIONS || [];
-    if (!list.length) {
-      cbox.innerHTML = '<div class="empty">Няма companion apps</div>';
-      return;
-    }
-    cbox.innerHTML = list.map(function (c) {
-      const id = BGT.esc(c.id || '');
-      return '<button type="button" class="companion-card tone-' + BGT.esc(c.tone || '') +
-        '" onclick="BGT.openCompanion(\'' + id + '\')">' +
-        (c.icon ? '<img class="icon" src="' + BGT.esc(c.icon) + '" alt="">' : '') +
-        '<div class="meta"><div class="title">' + BGT.esc(c.name) + '</div>' +
-        '<div class="sub">' + BGT.esc(c.short || '') + '</div></div></button>';
-    }).join('');
-  };
+
 
   BGT.countRandPool = function () {
     const mode = BGT.state.randMode || 'all';
