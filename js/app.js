@@ -5,6 +5,16 @@
   /* ---------- Navigation ---------- */
   BGT.go = function (id) {
     if (id === 'shelf') id = 'library';
+    if (id === 'settings') {
+      BGT._currentScreen = 'settings';
+      document.querySelectorAll('.screen').forEach(function (s) {
+        s.classList.toggle('active', s.id === 'screen-settings');
+      });
+      if (typeof BGT.renderBottomNav === 'function') BGT.renderBottomNav();
+      if (typeof BGT.renderMore === 'function') BGT.renderMore();
+      window.scrollTo(0, 0);
+      return;
+    }
     if (id === 'companions') {
       BGT._currentScreen = 'companions';
       document.querySelectorAll('.screen').forEach(function (s) {
@@ -528,7 +538,10 @@
       '<div class="score">' + aw + '–' + bw + '</div>' +
       '<div>' + nameSelect('right', b) + '<div class="sub">' + bw + ' победи</div></div>' +
       '</div>' +
-      '<div class="home-h2h-bar"><i style="width:' + pct + '%"></i></div>' +
+      '<div class="home-h2h-bar">' +
+      '<span class="h2h-seg ' + (aw > bw ? 'win' : (aw < bw ? 'lose' : 'tie')) + '" style="flex:' + Math.max(aw, 0.0001) + '"></span>' +
+      '<span class="h2h-seg ' + (bw > aw ? 'win' : (bw < aw ? 'lose' : 'tie')) + '" style="flex:' + Math.max(bw, 0.0001) + '"></span>' +
+      '</div>' +
       '<div class="hint" style="margin-top:8px">' + n + ' директни 1v1</div>' +
       rematch + '</div>';
   };

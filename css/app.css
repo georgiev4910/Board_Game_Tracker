@@ -327,7 +327,7 @@ img.icon-xl { width: 56px; height: 56px; border-radius: 14px; }
   gap: 6px;
   justify-content: center;
   justify-items: stretch;
-  align-items: stretch;
+  align-items: center;
   padding: 8px;
   border-radius: 20px;
   background: color-mix(in srgb, var(--bg1) 92%, transparent);
@@ -346,8 +346,10 @@ html[data-theme="light"] .bottom-nav {
   align-items: center;
   justify-content: center;
   gap: 4px;
+  height: 52px;
   min-height: 52px;
-  padding: 8px 4px;
+  max-height: 52px;
+  padding: 6px 4px;
   border: 0;
   background: transparent;
   color: var(--muted);
@@ -359,6 +361,7 @@ html[data-theme="light"] .bottom-nav {
   top: 0 !important;
   width: 100%;
   box-sizing: border-box;
+  align-self: center;
 }
 .bottom-nav button .nav-ico {
   width: 28px;
@@ -1204,19 +1207,24 @@ body:not(.bgt-admin) #logSheetDelete { display: none !important; }
 .home-h2h .name { font-weight: 800; font-size: 14px; }
 .home-h2h .sub { font-size: 11px; color: var(--muted); }
 .home-h2h-bar {
-  height: 10px;
+  height: 12px;
   border-radius: 99px;
-  background: linear-gradient(90deg, var(--accent, #22c55e), #64748b, #f59e0b);
   margin-top: 12px;
   overflow: hidden;
-  position: relative;
+  display: flex;
+  background: rgba(100,116,139,.25);
 }
-.home-h2h-bar > i {
-  position: absolute;
-  top: 0; bottom: 0; left: 0;
-  background: #22c55e;
-  border-radius: 99px;
+.home-h2h-bar .h2h-seg {
+  display: block;
+  height: 100%;
+  min-width: 0;
+  transition: flex-basis .25s ease, background .25s ease;
 }
+.home-h2h-bar .h2h-seg.win { background: #22c55e; }
+.home-h2h-bar .h2h-seg.lose { background: #ef4444; }
+.home-h2h-bar .h2h-seg.tie { background: #f59e0b; }
+html[data-theme="light"] .home-h2h-bar .h2h-seg.win { background: #15803d; }
+html[data-theme="light"] .home-h2h-bar .h2h-seg.lose { background: #dc2626; }
 
 .rand-spin-stage { text-align: center; padding: 18px 14px 22px; }
 .rand-spin-label { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 10px; letter-spacing: .04em; text-transform: uppercase; }
@@ -2184,3 +2192,12 @@ td.my-tie { font-weight: 800; color: #fbbf24 !important; }
 }
 .companion-tile .c-body { display: flex; align-items: center; }
 .companion-tile .c-title { margin: 0; }
+
+.quick-links {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+@media (min-width: 400px) {
+  .quick-links.ql-5 { grid-template-columns: 1fr 1fr; }
+}
