@@ -326,22 +326,14 @@
               Тъмна<span>по подразбиране</span>
             </button>
             <button type="button" data-theme-pick="light" onclick="BGT.setTheme('light')">
-              <div class="theme-swatch"><i style="background:#e7ecf4"></i><i style="background:#15803d"></i><i style="background:#fff"></i></div>
-              Светла<span>чист контраст</span>
-            </button>
-            <button type="button" data-theme-pick="glass" onclick="BGT.setTheme('glass')">
-              <div class="theme-swatch"><i style="background:#101a2e"></i><i style="background:#34d399"></i><i style="background:#38bdf8"></i></div>
-              Glass<span>като iOS blur</span>
-            </button>
-            <button type="button" data-theme-pick="xp" onclick="BGT.setTheme('xp')">
-              <div class="theme-swatch"><i style="background:#2b5a8c"></i><i style="background:#1d4ed8"></i><i style="background:#fffdf8"></i></div>
-              Retro sky<span>синьо небе · четим текст</span>
-            </button>
-            <button type="button" data-theme-pick="w98" onclick="BGT.setTheme('w98')">
-              <div class="theme-swatch"><i style="background:#0f3d3d"></i><i style="background:#0f3d3d"></i><i style="background:#efebe3"></i></div>
-              Classic desk<span>тюркоаз · топъл панел</span>
+              <div class="theme-swatch"><i style="background:#eef2f7"></i><i style="background:#15803d"></i><i style="background:#ffffff"></i></div>
+              Светла<span>висок контраст</span>
             </button>
           </div>
+        </div>
+        <div class="list-row" style="margin-top:12px">
+          <div class="meta"><div class="title">Glass ефект</div><div class="sub">Замъгляване на панели и ленти</div></div>
+          <button type="button" class="toggle" id="togGlass" onclick="BGT.toggleGlass(this)"></button>
         </div>
         <div class="field" style="margin-top:12px"><label>Начален екран</label>
           <select id="homeModeSelect" onchange="BGT.setHomeMode(this.value)">

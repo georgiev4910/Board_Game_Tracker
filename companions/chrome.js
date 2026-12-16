@@ -122,7 +122,23 @@
 
   function mountTop() {
     ensureBridge();
-    if (document.getElementById('bgt-top')) return;
+    var existing = document.getElementById('bgt-top');
+    if (existing) {
+      // Wire buttons if static HTML already has the bar
+      var logo = document.getElementById('bgt-top-logo') || existing.querySelector('.bgt-logo');
+      var trackerBtn = existing.querySelector('#bgt-top-tracker, [onclick*="goToTracker"]');
+      var logBtn = existing.querySelector('#bgt-top-log, [onclick*="logToTracker"]');
+      if (logo && !logo._bgtWired) {
+        logo._bgtWired = true;
+        logo.addEventListener('click', function () { window.goToTracker(); });
+      }
+      // hide any OTHER headers
+      document.querySelectorAll('header, .top-header').forEach(function (el) {
+        if (el.id === 'bgt-top') return;
+        el.style.display = 'none';
+      });
+      return;
+    }
 
     var meta = getMeta();
     document.documentElement.style.setProperty('--bgt-accent', meta.accent || '#22c55e');

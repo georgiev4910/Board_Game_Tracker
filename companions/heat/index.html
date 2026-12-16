@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="dark" data-accent="heat">
+<html lang="en" class="dark" data-accent="heat" data-game="Heat">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -154,34 +154,24 @@ button:focus-visible, a:focus-visible, select:focus-visible {
 
   <div class="app-shell w-full sm:max-w-xl bg-darkbg sm:bg-surface/90 sm:border sm:border-red-500/20 sm:rounded-3xl sm:shadow-2xl h-[100dvh] sm:h-[min(92vh,920px)] max-h-[100dvh] flex flex-col relative overflow-hidden">
 
-  <header id="app-header" class="bg-surface/95 backdrop-blur-md border-b border-gray-800 px-4 py-3 flex items-center justify-between sticky top-0 z-50 pt-[max(0px,env(safe-area-inset-top))] shadow-lg shrink-0">
-    <div class="flex items-center space-x-3">
-      <!-- Статични бутони в горната лента -->
-      <div class="flex items-center space-x-1.5 mr-2 border-r border-gray-700 pr-3">
-        <!-- Бутон Начало -->
-        <button onclick="navigateTo('GameModeScreen')" title="Начало" class="bg-surfaceContainer hover:bg-gray-700 text-white p-2 rounded-xl text-sm font-medium flex items-center justify-center transition border border-gray-700">
-          <i class="fa-solid fa-house text-red-500"></i>
+      <header id="bgt-top" class="bgt-app-header sticky top-0 z-50 shrink-0">
+      <div class="bgt-app-header-inner">
+        <button type="button" class="bgt-hbtn" onclick="try{goBackStep()}catch(e){}" title="Назад">←</button>
+        <button type="button" class="bgt-logo" onclick="window.goToTracker&&window.goToTracker()" title="Към тракера">
+          <span class="bgt-logo-mark">🏎️</span>
         </button>
-        <!-- Бутон Назад -->
-        <button onclick="goBackStep()" title="Назад" class="bg-surfaceContainer hover:bg-gray-700 text-white p-2 rounded-xl text-sm font-medium flex items-center justify-center transition border border-gray-700">
-          <i class="fa-solid fa-arrow-left text-blue-400"></i>
+        <div class="bgt-app-header-title">
+          <strong>Heat</strong>
+          <span>Companion</span>
+        </div>
+        <button type="button" class="bgt-hbtn" onclick="try{typeof toggleLanguage==='function'&&toggleLanguage();typeof bgtToggleLanguage==='function'&&bgtToggleLanguage()}catch(e){}">
+          <span id="lang-btn-text">BG</span>
         </button>
-        <!-- Бутон Към тракера -->
-        <button onclick="goToTracker()" title="Към тракера" class="bg-surfaceContainer hover:bg-gray-700 text-white p-2 rounded-xl text-sm font-medium flex items-center justify-center transition border border-gray-700">
-          <i class="fa-solid fa-flag-checkered text-green-400"></i>
-        </button>
+        <button type="button" class="bgt-hbtn bgt-hbtn-accent" onclick="window.logToTracker&&window.logToTracker()">Запис</button>
+        <button type="button" class="bgt-hbtn bgt-hbtn-accent" onclick="window.goToTracker&&window.goToTracker()">Тракер</button>
       </div>
+    </header>
 
-      <div class="bg-red-600 p-2 rounded-lg text-white font-bold text-lg flex items-center justify-center w-10 h-10 shadow-lg shadow-red-600/30">
-        <i class="fa-solid fa-gauge-high"></i>
-      </div>
-      <div>
-        <h1 class="font-bold text-lg sm:text-xl tracking-tight text-white" id="header-title">HEAT: Pedal to the Metal</h1>
-        <p class="text-xs text-gray-400">Companion Assistant</p>
-      </div>
-    </div>
-    <div id="header-actions" class="flex items-center space-x-2"></div>
-  </header>
 
   <main id="app-container" class="flex-1 w-full overflow-y-auto overscroll-contain p-4 sm:p-5 pb-28"></main>
 
@@ -708,6 +698,15 @@ button:focus-visible, a:focus-visible, select:focus-visible {
         }
       } catch (e) {}
       try { location.href = '../../index.html'; } catch (e2) {}
+    }
+    function logToTracker() {
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: 'bgt-companion', event: 'log', game: 'Heat' }, '*');
+          return;
+        }
+      } catch (e) {}
+      goToTracker();
     }
     function logToTracker() {
       try {
@@ -1642,6 +1641,33 @@ button:focus-visible, a:focus-visible, select:focus-visible {
 </script>
 
 
+
+
+<script>
+(function(){
+  function send(ev, extra){
+    try {
+      if (window.parent && window.parent !== window) {
+        var p = Object.assign({type:'bgt-companion', event:ev}, extra||{});
+        window.parent.postMessage(p, '*');
+        return true;
+      }
+    } catch(e) {}
+    return false;
+  }
+  window.goToTracker = function(){
+    if (send('home')) return;
+    try { window.top.location.href = '../../index.html'; } catch(e) {
+      try { location.href = '../../index.html'; } catch(e2) {}
+    }
+  };
+  window.logToTracker = function(game){
+    game = game || document.documentElement.getAttribute('data-game') || '';
+    if (send('log', {game: game || "Heat"})) return;
+    window.goToTracker();
+  };
+})();
+</script>
 
 </body>
 </html>

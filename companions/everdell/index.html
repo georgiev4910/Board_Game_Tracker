@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="bg" class="dark" data-accent="everdell">
+<html lang="bg" class="dark" data-accent="everdell" data-game="Everdell">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -156,15 +156,25 @@ button:focus-visible, a:focus-visible, select:focus-visible {
   <div class="w-full sm:max-w-xl bg-darkbg sm:bg-surface/90 sm:border sm:border-emerald-500/20 sm:rounded-3xl sm:shadow-2xl h-[100dvh] sm:h-[min(92vh,920px)] max-h-[100dvh] flex flex-col relative overflow-hidden">
 
     <!-- Горен навигационен бар -->
-        <header class="bgt-app-header sticky top-0 z-50 shrink-0">
+            <header id="bgt-top" class="bgt-app-header sticky top-0 z-50 shrink-0">
       <div class="bgt-app-header-inner">
-        <button type="button" class="bgt-hbtn" onclick="goBackStep()">←</button>
-        <div class="bgt-app-header-title"><strong>Everdell</strong><span>Companion</span></div>
-        <button type="button" class="bgt-hbtn" onclick="(function(){ try { navigateTo('HomeScreen'); } catch(e) {} })()">⌂</button>
-        <button type="button" class="bgt-hbtn bgt-hbtn-accent" onclick="window.logToTracker()">Запис</button>
-        <button type="button" class="bgt-hbtn bgt-hbtn-accent" onclick="window.goToTracker()">Тракер</button>
+        <button type="button" class="bgt-hbtn" onclick="try{goBackStep()}catch(e){}" title="Назад">←</button>
+        <button type="button" class="bgt-logo" onclick="window.goToTracker&&window.goToTracker()" title="Към тракера">
+          <span class="bgt-logo-mark">🌲</span>
+        </button>
+        <div class="bgt-app-header-title">
+          <strong>Everdell</strong>
+          <span>Companion</span>
+        </div>
+        <button type="button" class="bgt-hbtn" onclick="try{typeof toggleLanguage==='function'&&toggleLanguage();typeof bgtToggleLanguage==='function'&&bgtToggleLanguage()}catch(e){}">
+          <span id="lang-btn-text">BG</span>
+        </button>
+        <button type="button" class="bgt-hbtn" onclick="try{openScoreCalculator()}catch(e){}">Точки</button>
+        <button type="button" class="bgt-hbtn bgt-hbtn-accent" onclick="window.logToTracker&&window.logToTracker()">Запис</button>
+        <button type="button" class="bgt-hbtn bgt-hbtn-accent" onclick="window.goToTracker&&window.goToTracker()">Тракер</button>
       </div>
     </header>
+
 
 
     <!-- Основно динамично съдържание -->
@@ -523,9 +533,16 @@ button:focus-visible, a:focus-visible, select:focus-visible {
           return;
         }
       } catch (e) {}
-      try { window.top.location.href = '../../index.html'; } catch (e2) {
-        location.href = '../../index.html';
-      }
+      try { location.href = '../../index.html'; } catch (e2) {}
+    }
+    function logToTracker() {
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: 'bgt-companion', event: 'log', game: 'Everdell' }, '*');
+          return;
+        }
+      } catch (e) {}
+      goToTracker();
     }
     function logToTracker() {
       try {

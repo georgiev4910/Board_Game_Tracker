@@ -28,7 +28,8 @@
     tables: loadJSON('bgTables', {}),
     activeTable: localStorage.getItem('bgActiveTable') || 'Основна',
     deletedLogIds: loadJSON('bgDeletedLogIds', []),
-    theme: localStorage.getItem('bgTheme') || 'dark',
+    theme: (function(){ var t=localStorage.getItem('bgTheme')||'dark'; if(t!=='light'&&t!=='dark') t='dark'; return t; })(),
+    glassEffect: localStorage.getItem('bgGlass') !== '0',
     homeH2H: localStorage.getItem('bgHomeH2H') === '1',
     homeMode: (function(){ var m = localStorage.getItem('bgHomeMode') || 'h2h'; return (m === 'h2h' || m === 'table') ? m : 'h2h'; })(),
     homeH2HLeft: localStorage.getItem('bgHomeH2HLeft') || '',
@@ -67,7 +68,8 @@
     if (s.activePlayer) localStorage.setItem('bgActivePlayer', s.activePlayer);
     else localStorage.removeItem('bgActivePlayer');
     if (s.activeTable) localStorage.setItem('bgActiveTable', s.activeTable);
-    localStorage.setItem('bgTheme', s.theme);
+    localStorage.setItem('bgTheme', s.theme === 'light' ? 'light' : 'dark');
+    localStorage.setItem('bgGlass', s.glassEffect ? '1' : '0');
     localStorage.setItem('bgHomeH2H', s.homeH2H ? '1' : '0');
     localStorage.setItem('bgHomeMode', s.homeMode || 'buttons');
     if (s.homeH2HLeft) localStorage.setItem('bgHomeH2HLeft', s.homeH2HLeft); else localStorage.removeItem('bgHomeH2HLeft');

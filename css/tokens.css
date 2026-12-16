@@ -1,20 +1,20 @@
 :root,
 html[data-theme="dark"] {
-  --bg0: #05080f;
-  --bg1: #0a101c;
-  --bg2: #121a2b;
-  --card: rgba(18, 26, 44, 0.72);
+  --bg0: #070b14;
+  --bg1: #0c1220;
+  --bg2: #141c2e;
+  --card: rgba(20, 28, 46, 0.92);
   --card-solid: #141c2e;
-  --glass: rgba(255, 255, 255, 0.04);
-  --glass-border: rgba(255, 255, 255, 0.1);
-  --border: rgba(148, 163, 184, 0.12);
-  --border-strong: rgba(148, 163, 184, 0.22);
-  --text: #f1f5f9;
-  --muted: #94a3b8;
-  --faint: #64748b;
+  --glass: rgba(255, 255, 255, 0.06);
+  --glass-border: rgba(255, 255, 255, 0.12);
+  --border: rgba(148, 163, 184, 0.16);
+  --border-strong: rgba(148, 163, 184, 0.28);
+  --text: #f8fafc;
+  --muted: #a5b4c8;
+  --faint: #7c8da3;
   --accent: #22c55e;
   --accent-2: #4ade80;
-  --accent-soft: rgba(34, 197, 94, 0.16);
+  --accent-soft: rgba(34, 197, 94, 0.18);
   --pink: #f472b6;
   --blue: #60a5fa;
   --amber: #fbbf24;
@@ -32,120 +32,35 @@ html[data-theme="dark"] {
   --header-h: 56px;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --app-bg-extra: none;
+  --btn-secondary-bg: rgba(255,255,255,0.08);
+  --btn-secondary-text: #f1f5f9;
 }
 
-/* —— Improved light: warm paper, readable contrast —— */
+/* Light: high contrast, readable */
 html[data-theme="light"] {
-  --bg0: #e7ecf4;
-  --bg1: #f3f5f9;
+  --bg0: #e8edf5;
+  --bg1: #f4f6fb;
   --bg2: #ffffff;
-  --card: rgba(255, 255, 255, 0.92);
+  --card: #ffffff;
   --card-solid: #ffffff;
-  --glass: rgba(255, 255, 255, 0.75);
-  --glass-border: rgba(15, 23, 42, 0.1);
-  --border: rgba(15, 23, 42, 0.09);
-  --border-strong: rgba(15, 23, 42, 0.16);
+  --glass: rgba(255, 255, 255, 0.88);
+  --glass-border: rgba(15, 23, 42, 0.12);
+  --border: rgba(15, 23, 42, 0.12);
+  --border-strong: rgba(15, 23, 42, 0.2);
   --text: #0f172a;
-  --muted: #3f4f63;
+  --muted: #334155;
   --faint: #64748b;
   --accent: #15803d;
-  --accent-2: #16a34a;
-  --accent-soft: rgba(21, 128, 61, 0.12);
-  --pink: #db2777;
-  --blue: #2563eb;
-  --amber: #d97706;
-  --violet: #7c3aed;
-  --danger: #dc2626;
-  --shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
-  --shadow-soft: 0 4px 14px rgba(15, 23, 42, 0.06);
-  --app-bg-extra: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(21, 128, 61, 0.08), transparent 55%);
-}
-
-/* —— iOS-like glass —— */
-html[data-theme="glass"] {
-  --bg0: #0b1220;
-  --bg1: #101a2e;
-  --bg2: #1a2744;
-  --card: rgba(255, 255, 255, 0.08);
-  --card-solid: rgba(30, 41, 59, 0.85);
-  --glass: rgba(255, 255, 255, 0.12);
-  --glass-border: rgba(255, 255, 255, 0.22);
-  --border: rgba(255, 255, 255, 0.14);
-  --border-strong: rgba(255, 255, 255, 0.28);
-  --text: #f8fafc;
-  --muted: #cbd5e1;
-  --faint: #94a3b8;
-  --accent: #34d399;
-  --accent-2: #6ee7b7;
-  --accent-soft: rgba(52, 211, 153, 0.2);
-  --radius: 22px;
-  --radius-sm: 16px;
-  --shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
-  --shadow-soft: 0 10px 28px rgba(0, 0, 0, 0.3);
-  --app-bg-extra:
-    radial-gradient(ellipse 70% 45% at 15% 10%, rgba(56, 189, 248, 0.22), transparent 50%),
-    radial-gradient(ellipse 60% 40% at 90% 80%, rgba(167, 139, 250, 0.18), transparent 50%),
-    radial-gradient(ellipse 50% 35% at 50% 50%, rgba(52, 211, 153, 0.1), transparent 55%);
-}
-
-/* —— Retro sky (XP-inspired, readable) —— */
-html[data-theme="xp"] {
-  --bg0: #1e3a5f;
-  --bg1: #f4f1e8;
-  --bg2: #fffdf8;
-  --card: #fffdf8;
-  --card-solid: #fffdf8;
-  --glass: #ffffff;
-  --glass-border: rgba(30, 58, 95, 0.18);
-  --border: rgba(30, 58, 95, 0.16);
-  --border-strong: rgba(30, 58, 95, 0.28);
-  --text: #14233a;
-  --muted: #3d5270;
-  --faint: #6b7c93;
-  --accent: #1d4ed8;
-  --accent-2: #2563eb;
-  --accent-soft: rgba(29, 78, 216, 0.14);
-  --pink: #be123c;
+  --accent-2: #166534;
+  --accent-soft: rgba(21, 128, 61, 0.14);
+  --pink: #be185d;
   --blue: #1d4ed8;
   --amber: #b45309;
   --violet: #6d28d9;
   --danger: #b91c1c;
-  --radius: 10px;
-  --radius-sm: 8px;
-  --radius-xs: 6px;
-  --shadow: 0 10px 28px rgba(20, 35, 58, 0.18);
-  --shadow-soft: 0 4px 12px rgba(20, 35, 58, 0.1);
-  --font: "Tahoma", "Segoe UI", system-ui, sans-serif;
-  --app-bg-extra: linear-gradient(180deg, #2b5a8c 0%, #4a7ab0 42%, #7eb3d9 78%, #c5dde9 100%);
-}
-
-/* —— Classic desk (98-inspired, readable) —— */
-html[data-theme="w98"] {
-  --bg0: #0f3d3d;
-  --bg1: #d9d4c8;
-  --bg2: #efebe3;
-  --card: #efebe3;
-  --card-solid: #efebe3;
-  --glass: #f7f4ee;
-  --glass-border: rgba(15, 61, 61, 0.2);
-  --border: rgba(15, 61, 61, 0.18);
-  --border-strong: rgba(15, 61, 61, 0.3);
-  --text: #1a1a1a;
-  --muted: #334155;
-  --faint: #64748b;
-  --accent: #0f3d3d;
-  --accent-2: #145252;
-  --accent-soft: rgba(15, 61, 61, 0.12);
-  --pink: #9f1239;
-  --blue: #1e3a8a;
-  --amber: #a16207;
-  --violet: #5b21b6;
-  --danger: #9f1239;
-  --radius: 4px;
-  --radius-sm: 4px;
-  --radius-xs: 2px;
-  --shadow: 0 6px 16px rgba(0,0,0,.15);
-  --shadow-soft: 0 2px 8px rgba(0,0,0,.1);
-  --font: "Tahoma", "Segoe UI", system-ui, sans-serif;
-  --app-bg-extra: linear-gradient(180deg, #0f3d3d 0%, #1a5555 55%, #2a6a6a 100%);
+  --shadow: 0 10px 28px rgba(15, 23, 42, 0.1);
+  --shadow-soft: 0 4px 14px rgba(15, 23, 42, 0.07);
+  --app-bg-extra: none;
+  --btn-secondary-bg: #eef2f7;
+  --btn-secondary-text: #0f172a;
 }

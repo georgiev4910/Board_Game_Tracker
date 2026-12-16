@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="bg" data-accent="castles">
+<html lang="bg" data-accent="castles" data-game="Castles of Burgundy">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -291,15 +291,25 @@ button:focus-visible, a:focus-visible, select:focus-visible {
 <body>
 
 <!-- Постоянен хедър с бутони -->
-    <header class="bgt-app-header sticky top-0 z-50 shrink-0">
+        <header id="bgt-top" class="bgt-app-header sticky top-0 z-50 shrink-0">
       <div class="bgt-app-header-inner">
-        <button type="button" class="bgt-hbtn" onclick="goBackStep()">←</button>
-        <div class="bgt-app-header-title"><strong>Castles</strong><span>Companion</span></div>
-        <button type="button" class="bgt-hbtn" onclick="(function(){ try { typeof goHome==='function'?goHome():null; } catch(e) {} })()">⌂</button>
-        <button type="button" class="bgt-hbtn bgt-hbtn-accent" onclick="window.logToTracker()">Запис</button>
-        <button type="button" class="bgt-hbtn bgt-hbtn-accent" onclick="window.goToTracker()">Тракер</button>
+        <button type="button" class="bgt-hbtn" onclick="try{goBackStep()}catch(e){}" title="Назад">←</button>
+        <button type="button" class="bgt-logo" onclick="window.goToTracker&&window.goToTracker()" title="Към тракера">
+          <span class="bgt-logo-mark">🏯</span>
+        </button>
+        <div class="bgt-app-header-title">
+          <strong>Castles</strong>
+          <span>Companion</span>
+        </div>
+        <button type="button" class="bgt-hbtn" onclick="try{typeof toggleLanguage==='function'&&toggleLanguage();typeof bgtToggleLanguage==='function'&&bgtToggleLanguage()}catch(e){}">
+          <span id="lang-btn-text">BG</span>
+        </button>
+        <button type="button" class="bgt-hbtn" onclick="try{typeof goToDiceScreen==='function'&&goToDiceScreen()}catch(e){}">Зарове</button>
+        <button type="button" class="bgt-hbtn bgt-hbtn-accent" onclick="window.logToTracker&&window.logToTracker()">Запис</button>
+        <button type="button" class="bgt-hbtn bgt-hbtn-accent" onclick="window.goToTracker&&window.goToTracker()">Тракер</button>
       </div>
     </header>
+
 <div class="container">
     <!-- ЕКРАН 1: Начален -->
     <div id="home-screen" class="screen active">
@@ -624,16 +634,23 @@ function showToast(msg){
 
 <script>
 function goToTracker() {
-  try {
-    if (window.parent && window.parent !== window) {
-      window.parent.postMessage({ type: 'bgt-companion', event: 'home' }, '*');
-      return;
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: 'bgt-companion', event: 'home' }, '*');
+          return;
+        }
+      } catch (e) {}
+      try { location.href = '../../index.html'; } catch (e2) {}
     }
-  } catch (e) {}
-  try { window.top.location.href = '../../index.html'; } catch (e2) {
-    location.href = '../../index.html';
-  }
-}
+    function logToTracker() {
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: 'bgt-companion', event: 'log', game: 'Castles of Burgundy' }, '*');
+          return;
+        }
+      } catch (e) {}
+      goToTracker();
+    }
     function logToTracker() {
       try {
         if (window.parent && window.parent !== window) {
