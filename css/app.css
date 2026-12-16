@@ -1178,6 +1178,16 @@ body:not(.bgt-admin) #logSheetDelete { display: none !important; }
   font-size: 28px;
   font-weight: 900;
   letter-spacing: -0.03em;
+  color: var(--text, #f8fafc);
+  -webkit-text-fill-color: var(--text, #f8fafc);
+}
+html[data-theme="dark"] .home-h2h .score {
+  color: #f8fafc !important;
+  -webkit-text-fill-color: #f8fafc !important;
+}
+html[data-theme="light"] .home-h2h .score {
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
 }
 .home-h2h .name { font-weight: 800; font-size: 14px; }
 .home-h2h .sub { font-size: 11px; color: var(--muted); }
@@ -2192,4 +2202,34 @@ html[data-glass="on"][data-theme="light"] body {
 
 .panel, .topbar, .bottom-nav, .companion-tile, .companions-hero, .ql {
   transition: background .28s ease, backdrop-filter .28s ease, border-color .28s ease, box-shadow .28s ease;
+}
+
+/* Readable numbers on dark (glass-safe) */
+html[data-theme="dark"] .stat-pill .n,
+html[data-theme="dark"] .sw-metric .n,
+html[data-theme="dark"] .sheet-score,
+html[data-theme="dark"] .panel h3,
+html[data-theme="dark"] .panel,
+html[data-theme="dark"] .home-greet p,
+html[data-theme="dark"] .hint {
+  color: #f1f5f9;
+  -webkit-text-fill-color: #f1f5f9;
+}
+html[data-theme="dark"] .stat-pill .n,
+html[data-theme="dark"] .sw-metric .n,
+html[data-theme="dark"] .home-h2h .score {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+html[data-theme="dark"] .stat-pill .l,
+html[data-theme="dark"] .home-h2h .sub,
+html[data-theme="dark"] .muted,
+html[data-theme="dark"] .hint {
+  color: #94a3b8 !important;
+  -webkit-text-fill-color: #94a3b8 !important;
+}
+html[data-theme="dark"] .h2h-name-select {
+  color: #f8fafc !important;
+  -webkit-text-fill-color: #f8fafc !important;
+  background-color: #141c2e !important;
 }
