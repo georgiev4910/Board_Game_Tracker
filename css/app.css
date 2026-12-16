@@ -624,37 +624,50 @@ html[data-theme="light"] .topbar {
   cursor: pointer;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
-  background: linear-gradient(145deg, #22c55e, #15803d);
+  background: #0a1610 center/cover no-repeat;
+  background-image: url('../icons/app-icon.jpg');
   box-shadow:
-    0 6px 18px rgba(34,197,94,.35),
-    inset 0 1px 0 rgba(255,255,255,.25);
+    0 6px 18px rgba(34,197,94,.4),
+    0 0 0 1px rgba(34,197,94,.35);
   transition: transform .15s ease, box-shadow .2s ease;
   position: relative;
   overflow: hidden;
+  border: none;
+  padding: 0;
 }
 .brand-die::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at 30% 25%, rgba(255,255,255,.35), transparent 50%);
+  background: linear-gradient(145deg, rgba(255,255,255,.12), transparent 45%);
   pointer-events: none;
+  border-radius: inherit;
 }
 .brand-die:active { transform: scale(.92); }
 .brand-die.rolling {
   animation: diceRoll .65s cubic-bezier(.2,.8,.2,1);
+  background-image: linear-gradient(145deg, #22c55e, #15803d);
 }
 .brand-die.dice-result {
   box-shadow:
     0 0 0 3px rgba(251,191,36,.55),
     0 10px 24px rgba(34,197,94,.45);
   transform: scale(1.08);
+  background-image: linear-gradient(145deg, #22c55e, #15803d);
 }
 .brand-die .face {
-  font-size: 26px;
+  font-size: 22px;
   line-height: 1;
   position: relative;
   z-index: 1;
-  filter: drop-shadow(0 1px 0 rgba(0,0,0,.2));
+  opacity: 0;
+  color: #fff;
+  filter: drop-shadow(0 1px 2px rgba(0,0,0,.35));
+  transition: opacity .15s ease;
+}
+.brand-die.rolling .face,
+.brand-die.dice-result .face {
+  opacity: 1;
 }
 @keyframes diceRoll {
   0% { transform: rotate(0deg) scale(1); }
@@ -1940,20 +1953,30 @@ html[data-theme="light"] .chip.active {
   border-color: color-mix(in srgb, var(--c-accent, var(--accent)) 55%, var(--border));
 }
 .companion-tile .c-badge {
-  width: 52px;
-  height: 52px;
+  width: 56px;
+  height: 56px;
   border-radius: 16px;
   display: grid;
   place-items: center;
-  background: color-mix(in srgb, var(--c-accent, var(--accent)) 18%, transparent);
-  border: 1px solid color-mix(in srgb, var(--c-accent, var(--accent)) 35%, transparent);
+  overflow: hidden;
+  padding: 0;
+  background: #0a0f18;
+  border: 2px solid color-mix(in srgb, var(--c-accent, var(--accent)) 55%, transparent);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--c-accent, var(--accent)) 25%, transparent);
 }
 .companion-tile .c-icon {
-  width: 28px;
-  height: 28px;
-  object-fit: contain;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
-.companion-tile .c-icon.emoji { font-size: 22px; }
+.companion-tile .c-icon.emoji {
+  font-size: 26px;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+}
 .companion-tile .c-title {
   font-size: 16px;
   font-weight: 900;
