@@ -241,11 +241,37 @@
   function renderByGame(player) {
     const rows = byGameStats(player);
     if (!rows.length) return widgetShell('byGame', 'По игри', '<div class="empty">Няма PvP</div>');
+    const allP = allPlayersFromLogs();
+    function leadInfo(game) {
+      const winsByP = {};
+      allP.forEach(function (p) { winsByP[p] = 0; });
+      (BGT.getScopedLogs() || logs() || []).forEach(function (l) {
+        if (l.game !== game) return;
+        if (l.type === 'coop') {
+          if (l.coopResult === 'win') (l.participants || []).forEach(function (p) {
+            if (winsByP[p] != null) winsByP[p]++;
+          });
+        } else {
+          BGT.getPvpWinners(l).forEach(function (p) {
+            if (winsByP[p] != null) winsByP[p]++;
+          });
+        }
+      });
+      const myW = winsByP[player] || 0;
+      const maxW = Math.max.apply(null, allP.map(function (p) { return winsByP[p] || 0; }).concat([0]));
+      const nLead = allP.filter(function (p) { return (winsByP[p] || 0) === maxW && maxW > 0; }).length;
+      return { myLead: maxW > 0 && myW === maxW && nLead === 1, myTie: maxW > 0 && myW === maxW && nLead > 1 };
+    }
     const html = rows.map(function (r) {
-      return '<div class="list-row"><div class="meta"><div class="title">' + BGT.esc(r.game) +
+      const li = leadInfo(r.game);
+      const badge = li.myLead ? '<span class="win-mark">🏆</span> ' : (li.myTie ? '<span class="win-mark tie">🤝</span> ' : '');
+      const rowCls = li.myLead ? ' row-my-lead' : (li.myTie ? ' row-my-tie' : '');
+      const gSafe = String(r.game).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+      return '<div class="list-row list-tap' + rowCls + '" onclick="BGT.openStatsGameDetail(\'' + gSafe + '\')"><div class="meta"><div class="title">' + badge + BGT.esc(r.game) +
         '</div><div class="sub">' + r.n + ' партии · ' + r.w + 'W · ' + r.rate + '%' +
         (r.avg != null ? ' · ср. ' + r.avg + ' pts' : '') +
-        '</div><div class="winbar"><span style="width:' + r.rate + '%"></span></div></div></div>';
+        (li.myLead ? ' · водач' : (li.myTie ? ' · равенство' : '')) +
+        '</div><div class="winbar"><span style="width:' + r.rate + '%"></span></div></div><span class="chev">›</span></div>';
     }).join('');
     return widgetShell('byGame', 'По игри', html);
   }
@@ -745,8 +771,33 @@
       });
       html += '<div class="field" style="margin-top:10px"><label>Игра</label><select onchange="BGT.setDetailGame(this.value)">';
       html += '<option value="">— Избери —</option>';
+      const viewer = me();
       html += games.map(function (g) {
-        return '<option value="' + BGT.esc(g) + '"' + (g === BGT._detailGame ? ' selected' : '') + '>' + BGT.esc(g) + '</option>';
+        let prefix = '';
+        if (viewer) {
+          try {
+            const winsByP = {};
+            allPlayersFromLogs().forEach(function (p) { winsByP[p] = 0; });
+            (BGT.getScopedLogs() || []).forEach(function (l) {
+              if (l.game !== g) return;
+              if (l.type === 'coop') {
+                if (l.coopResult === 'win') (l.participants || []).forEach(function (p) {
+                  if (winsByP[p] != null) winsByP[p]++;
+                });
+              } else {
+                BGT.getPvpWinners(l).forEach(function (p) {
+                  if (winsByP[p] != null) winsByP[p]++;
+                });
+              }
+            });
+            const myW = winsByP[viewer] || 0;
+            const maxW = Math.max.apply(null, Object.keys(winsByP).map(function (p) { return winsByP[p]; }).concat([0]));
+            const nLead = Object.keys(winsByP).filter(function (p) { return winsByP[p] === maxW && maxW > 0; }).length;
+            if (maxW > 0 && myW === maxW && nLead === 1) prefix = '🏆 ';
+            else if (maxW > 0 && myW === maxW && nLead > 1) prefix = '🤝 ';
+          } catch (e) {}
+        }
+        return '<option value="' + BGT.esc(g) + '"' + (g === BGT._detailGame ? ' selected' : '') + '>' + prefix + BGT.esc(g) + '</option>';
       }).join('');
       html += '</select></div>';
       if (!BGT._detailGame) {

@@ -570,12 +570,19 @@
       const max = Math.max.apply(null, vals);
       const leaders = vals.filter(function (v) { return v === max && max > 0; }).length;
       const gSafe = String(g).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-      html += '<tr><td><button type="button" class="game-stat-btn" onclick="BGT.openStatsGameDetail(\'' + gSafe + '\')">' + BGT.esc(g) + '</button></td>';
+      const viewer = BGT.getMyLinkedPlayer() || '';
+      const myV = viewer ? (row[viewer] || 0) : 0;
+      const iLead = viewer && max > 0 && myV === max && leaders === 1;
+      const iTie = viewer && max > 0 && myV === max && leaders > 1;
+      const mark = iLead ? '<span class="win-mark">🏆</span> ' : (iTie ? '<span class="win-mark tie">🤝</span> ' : '');
+      html += '<tr class="' + (iLead ? 'row-my-lead' : (iTie ? 'row-my-tie' : '')) + '"><td><button type="button" class="game-stat-btn" onclick="BGT.openStatsGameDetail(\'' + gSafe + '\')">' + mark + BGT.esc(g) + '</button></td>';
       players.forEach(function (p) {
         const v = row[p] || 0;
         let cls = '';
         if (max > 0 && v === max) cls = leaders > 1 ? 'tie' : 'lead';
-        html += '<td class="' + cls + '">' + v + '</td>';
+        let cell = String(v);
+        if (viewer && p === viewer && max > 0 && v === max) cell = (leaders === 1 ? '🏆 ' : '🤝 ') + v;
+        html += '<td class="' + cls + '">' + cell + '</td>';
       });
       html += '</tr>';
     });
