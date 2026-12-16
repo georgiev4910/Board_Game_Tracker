@@ -332,6 +332,24 @@
         <div id="statsCustomize"></div>
       </div>
     </div>
+    
+    <div class="acc" id="accIcons">
+      <button type="button" class="acc-h" onclick="BGT.toggleAcc('accIcons')"><span>Икони на приложението</span><i>▾</i></button>
+      <div class="acc-b">
+        <div class="hint">Изборът важи за иконата при инсталация / home screen. Логото горе вляво си остава зарчето.</div>
+        <div class="icon-pick-row">
+          <button type="button" class="icon-pick" data-app-icon="classic" onclick="BGT.setAppIconStyle('classic')" title="Класическа">
+            <img src="./icons/app-icon-classic.jpg" alt="Класическа">
+            <span class="ip-label">Класик</span>
+          </button>
+          <button type="button" class="icon-pick" data-app-icon="premium" onclick="BGT.setAppIconStyle('premium')" title="Нова">
+            <img src="./icons/app-icon.jpg" alt="Нова">
+            <span class="ip-label">Нова</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
     <div class="acc" id="accLook">
       <button type="button" class="acc-h" onclick="BGT.toggleAcc('accLook')"><span>Изглед & начален екран</span><i>▾</i></button>
       <div class="acc-b">

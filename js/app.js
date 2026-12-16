@@ -944,7 +944,6 @@
         '<div class="c-badge">' + icon + '</div>' +
         '<div class="c-body">' +
           '<div class="c-title">' + BGT.esc(c.name) + '</div>' +
-          '<div class="c-sub">' + BGT.esc(c.short || 'Companion') + '</div>' +
         '</div>' +
         '<div class="c-go">→</div>' +
       '</button>';
@@ -1239,6 +1238,7 @@
     });
     var g = document.getElementById('togGlass');
     if (g) g.classList.toggle('on', BGT.state.glassEffect !== false);
+    if (typeof BGT.applyAppIconChoice === 'function') BGT.applyAppIconChoice();
     BGT.applyInteractivePrefs();
   };
 
@@ -2283,6 +2283,34 @@
     if (g) g.classList.toggle('on', !!BGT.state.glassEffect);
   };
 
+
+  BGT.getAppIconSrc = function () {
+    return (BGT.state.appIconStyle === 'classic')
+      ? './icons/app-icon-classic.jpg'
+      : './icons/app-icon.jpg';
+  };
+
+  BGT.applyAppIconChoice = function () {
+    const src = BGT.getAppIconSrc();
+    document.querySelectorAll('link[rel="apple-touch-icon"]').forEach(function (l) {
+      l.setAttribute('href', src);
+    });
+    document.querySelectorAll('link[rel="icon"]').forEach(function (l) {
+      l.setAttribute('href', src);
+    });
+    // visual selection UI
+    document.querySelectorAll('[data-app-icon]').forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-app-icon') === (BGT.state.appIconStyle || 'premium'));
+    });
+  };
+
+  BGT.setAppIconStyle = function (style) {
+    BGT.state.appIconStyle = style === 'classic' ? 'classic' : 'premium';
+    BGT.persistLocal();
+    BGT.applyAppIconChoice();
+    BGT.toast(style === 'classic' ? 'Класическа app икона' : 'Нова app икона', 'info');
+  };
+
   BGT.setTheme = function (theme) {
     BGT.state.theme = theme === 'light' ? 'light' : 'dark';
     BGT.applyChromeTheme();
@@ -2502,6 +2530,7 @@
 
 document.addEventListener('DOMContentLoaded', function () {
     if (typeof BGT.applyChromeTheme === 'function') BGT.applyChromeTheme();
+    if (typeof BGT.applyAppIconChoice === 'function') BGT.applyAppIconChoice();
     else document.documentElement.setAttribute('data-theme', BGT.state.theme === 'light' ? 'light' : 'dark');
     document.querySelectorAll('[data-theme-pick]').forEach(function (b) {
       b.classList.toggle('active', b.dataset.themePick === (BGT.state.theme || 'dark'));
