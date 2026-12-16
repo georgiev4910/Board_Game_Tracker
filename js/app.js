@@ -1864,6 +1864,143 @@
     }).join('');
   };
 
+
+  BGT.openHomeDetail = function (kind) {
+    const sheet = document.getElementById('homeDetailSheet');
+    const title = document.getElementById('homeDetailTitle');
+    const body = document.getElementById('homeDetailBody');
+    if (!sheet || !body) return;
+    const can = BGT.canViewStats();
+    if (kind === 'games') {
+      if (title) title.textContent = 'Игри';
+      body.innerHTML = BGT.renderHomeGamesDetail();
+    } else if (kind === 'logs') {
+      if (title) title.textContent = 'Партии';
+      body.innerHTML = BGT.renderHomeLogsDetail('');
+    } else if (kind === 'table') {
+      if (title) title.textContent = 'На масата';
+      body.innerHTML = BGT.renderHomeTableDetail();
+    }
+    sheet.classList.add('open');
+    sheet.setAttribute('aria-hidden', 'false');
+  };
+
+  BGT.closeHomeDetail = function () {
+    const sheet = document.getElementById('homeDetailSheet');
+    if (sheet) {
+      sheet.classList.remove('open');
+      sheet.setAttribute('aria-hidden', 'true');
+    }
+  };
+
+  BGT.renderHomeGamesDetail = function () {
+    if (!BGT.canViewStats()) return '<div class="empty">Влез за детайли</div>';
+    const logs = BGT.getScopedLogs() || [];
+    const players = BGT.collectHomePlayers();
+    const map = {};
+    logs.forEach(function (l) {
+      if (!l.game) return;
+      if (!map[l.game]) {
+        map[l.game] = { plays: 0, wins: {} };
+        players.forEach(function (p) { map[l.game].wins[p] = 0; });
+      }
+      map[l.game].plays++;
+      if (l.type === 'coop') {
+        if (l.coopResult === 'win') {
+          (l.participants || []).forEach(function (p) {
+            if (map[l.game].wins[p] != null) map[l.game].wins[p]++;
+          });
+        }
+      } else {
+        BGT.getPvpWinners(l).forEach(function (p) {
+          if (map[l.game].wins[p] != null) map[l.game].wins[p]++;
+        });
+      }
+    });
+    const games = Object.keys(map).sort(function (a, b) { return map[b].plays - map[a].plays; });
+    if (!games.length) return '<div class="empty">Няма играни игри</div>';
+    return games.map(function (g) {
+      const row = map[g];
+      const winBits = players.map(function (p) {
+        return BGT.esc(p) + ': <strong>' + (row.wins[p] || 0) + '</strong>';
+      }).join(' · ');
+      const gSafe = String(g).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+      return '<div class="home-detail-row">' +
+        '<div><div class="t">' + BGT.esc(g) + '</div><div class="s">' + winBits + '</div></div>' +
+        '<div class="n">' + row.plays + '×</div></div>';
+    }).join('');
+  };
+
+  BGT.renderHomeLogsDetail = function (filterGame) {
+    if (!BGT.canViewStats()) return '<div class="empty">Влез за детайли</div>';
+    filterGame = filterGame || '';
+    const logs = (BGT.getScopedLogs() || []).slice().sort(function (a, b) {
+      return new Date(b.date || 0) - new Date(a.date || 0);
+    });
+    const games = Array.from(new Set(logs.map(function (l) { return l.game; }).filter(Boolean))).sort(function (a, b) {
+      return a.localeCompare(b, 'bg');
+    });
+    let html = '<div class="home-detail-filter"><label style="font-weight:800;font-size:12px;color:var(--muted)">Игра</label>' +
+      '<select id="homeLogsFilter" onchange="BGT.filterHomeLogs(this.value)">' +
+      '<option value="">Всички игри</option>';
+    games.forEach(function (g) {
+      html += '<option value="' + BGT.esc(g) + '"' + (g === filterGame ? ' selected' : '') + '>' + BGT.esc(g) + '</option>';
+    });
+    html += '</select></div>';
+    const filtered = filterGame ? logs.filter(function (l) { return l.game === filterGame; }) : logs;
+    if (!filtered.length) html += '<div class="empty">Няма партии</div>';
+    else {
+      html += filtered.map(function (l) {
+        let sub = BGT.formatDate(l.date) + ' · ' + (l.type === 'coop' ? 'Co-op' : 'PvP');
+        if (l.type === 'coop') {
+          sub += ' · ' + (l.coopResult === 'win' ? 'Успех' : 'Неуспех');
+          sub += ' · ' + (l.participants || []).join(', ');
+        } else {
+          const sc = Object.entries(l.scores || {}).map(function (e) { return e[0] + ' ' + e[1]; }).join(', ');
+          sub += ' · ' + sc;
+        }
+        const id = BGT.esc(l.id || '');
+        return '<button type="button" class="home-detail-row" style="width:100%;background:transparent;border:none;border-bottom:1px solid var(--border);cursor:pointer;text-align:left" onclick="BGT.closeHomeDetail();BGT.openLogSheet(\'' + id + '\')">' +
+          '<div><div class="t">' + BGT.esc(l.game || '—') + '</div><div class="s">' + BGT.esc(sub) + '</div></div>' +
+          '<div class="n">→</div></button>';
+      }).join('');
+    }
+    return html;
+  };
+
+  BGT.filterHomeLogs = function (game) {
+    const body = document.getElementById('homeDetailBody');
+    if (body) body.innerHTML = BGT.renderHomeLogsDetail(game || '');
+  };
+
+  BGT.renderHomeTableDetail = function () {
+    const table = BGT.getTableGroup() || [];
+    if (!table.length) {
+      return '<div class="empty">Няма играчи на масата</div>' +
+        '<button type="button" class="btn btn-secondary" style="width:100%;margin-top:12px" onclick="BGT.closeHomeDetail();BGT.go(\'more\')">Към настройки на масата</button>';
+    }
+    const logs = BGT.canViewStats() ? (BGT.getScopedLogs() || []) : [];
+    return table.map(function (p) {
+      let plays = 0, wins = 0;
+      logs.forEach(function (l) {
+        if (l.type === 'coop') {
+          if ((l.participants || []).indexOf(p) !== -1) {
+            plays++;
+            if (l.coopResult === 'win') wins++;
+          }
+        } else if (l.scores && Object.prototype.hasOwnProperty.call(l.scores, p)) {
+          plays++;
+          if (BGT.getPvpWinners(l).indexOf(p) !== -1) wins++;
+        }
+      });
+      return '<div class="home-detail-row">' +
+        '<div><div class="t">' + BGT.esc(p) + '</div><div class="s">' + plays + ' партии · ' + wins + ' победи</div></div>' +
+        '<div class="n">' + (plays ? Math.round(wins / plays * 100) + '%' : '—') + '</div></div>';
+    }).join('') +
+      '<button type="button" class="btn btn-secondary" style="width:100%;margin-top:14px" onclick="BGT.closeHomeDetail();BGT.go(\'more\')">Управление на масата</button>';
+  };
+
+
   BGT.openLogsSheet = function () {
     const s = document.getElementById('logsListSheet');
     if (!s) return;
