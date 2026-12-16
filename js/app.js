@@ -2151,6 +2151,7 @@
     if (el) el.classList.toggle('on', BGT.state.glassEffect);
     BGT.applyChromeTheme();
     BGT.persistLocal();
+    BGT.toast(BGT.state.glassEffect ? 'Glass: включен' : 'Glass: изключен', 'info');
   };
 
   BGT.toggleTheme = function () {

@@ -1829,26 +1829,6 @@ body.companion-open .bottom-nav {
   display: none !important;
 }
 
-/* Glass effect (optional) */
-html[data-glass="on"] .panel,
-html[data-glass="on"] .topbar,
-html[data-glass="on"] .bottom-nav,
-html[data-glass="on"] .companion-host-bar {
-  backdrop-filter: blur(18px) saturate(1.2);
-  -webkit-backdrop-filter: blur(18px) saturate(1.2);
-}
-html[data-glass="off"] .panel,
-html[data-glass="off"] .topbar,
-html[data-glass="off"] .bottom-nav {
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-}
-html[data-glass="on"][data-theme="dark"] .panel {
-  background: rgba(20, 28, 46, 0.72);
-}
-html[data-glass="on"][data-theme="light"] .panel {
-  background: rgba(255, 255, 255, 0.82);
-}
 
 /* Button contrast */
 .btn-primary {
@@ -1981,4 +1961,88 @@ html[data-theme="light"] .chip.active {
   font-weight: 900;
   color: var(--c-accent, var(--accent-2));
   background: color-mix(in srgb, var(--c-accent, var(--accent)) 12%, transparent);
+}
+
+/* ========== GLASS TOGGLE (visible difference) ========== */
+/* Body: decorative blobs so blur has something to show */
+html[data-glass="on"] body {
+  background-image:
+    radial-gradient(ellipse 90% 55% at 10% -10%, color-mix(in srgb, var(--accent) 35%, transparent), transparent 55%),
+    radial-gradient(ellipse 70% 50% at 100% 20%, rgba(96, 165, 250, 0.28), transparent 50%),
+    radial-gradient(ellipse 60% 45% at 50% 100%, rgba(167, 139, 250, 0.2), transparent 55%),
+    var(--app-bg-extra, none);
+  background-color: var(--bg0);
+  background-attachment: fixed;
+}
+html[data-glass="off"] body {
+  background-image: none;
+  background-color: var(--bg0);
+}
+
+/* OFF = solid, matte surfaces */
+html[data-glass="off"] .panel,
+html[data-glass="off"] .topbar,
+html[data-glass="off"] .bottom-nav,
+html[data-glass="off"] .companion-host-bar,
+html[data-glass="off"] .companions-hero,
+html[data-glass="off"] .companion-tile,
+html[data-glass="off"] .action-tile,
+html[data-glass="off"] .list-row {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: var(--card-solid) !important;
+  border-color: var(--border) !important;
+  box-shadow: var(--shadow-soft);
+}
+html[data-glass="off"][data-theme="dark"] .topbar,
+html[data-glass="off"][data-theme="dark"] .bottom-nav {
+  background: #0c1220 !important;
+}
+html[data-glass="off"][data-theme="light"] .topbar,
+html[data-glass="off"][data-theme="light"] .bottom-nav,
+html[data-glass="off"][data-theme="light"] .panel {
+  background: #ffffff !important;
+}
+
+/* ON = frosted glass */
+html[data-glass="on"] .panel,
+html[data-glass="on"] .topbar,
+html[data-glass="on"] .bottom-nav,
+html[data-glass="on"] .companion-host-bar,
+html[data-glass="on"] .companions-hero,
+html[data-glass="on"] .companion-tile,
+html[data-glass="on"] .action-tile {
+  backdrop-filter: blur(22px) saturate(1.35) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(1.35) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+html[data-glass="on"][data-theme="dark"] .panel,
+html[data-glass="on"][data-theme="dark"] .companion-tile,
+html[data-glass="on"][data-theme="dark"] .action-tile,
+html[data-glass="on"][data-theme="dark"] .companions-hero {
+  background: rgba(16, 24, 40, 0.55) !important;
+}
+html[data-glass="on"][data-theme="dark"] .topbar,
+html[data-glass="on"][data-theme="dark"] .bottom-nav,
+html[data-glass="on"][data-theme="dark"] .companion-host-bar {
+  background: rgba(10, 16, 28, 0.55) !important;
+}
+html[data-glass="on"][data-theme="light"] .panel,
+html[data-glass="on"][data-theme="light"] .companion-tile,
+html[data-glass="on"][data-theme="light"] .action-tile,
+html[data-glass="on"][data-theme="light"] .companions-hero {
+  background: rgba(255, 255, 255, 0.55) !important;
+  border-color: rgba(15, 23, 42, 0.1) !important;
+  box-shadow: 0 12px 36px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+html[data-glass="on"][data-theme="light"] .topbar,
+html[data-glass="on"][data-theme="light"] .bottom-nav {
+  background: rgba(255, 255, 255, 0.6) !important;
+  border-color: rgba(15, 23, 42, 0.1) !important;
+}
+
+/* Smooth switch */
+.panel, .topbar, .bottom-nav, .companion-tile, .companions-hero {
+  transition: background .25s ease, backdrop-filter .25s ease, border-color .25s ease, box-shadow .25s ease;
 }
