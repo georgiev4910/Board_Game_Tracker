@@ -161,9 +161,10 @@ button:focus-visible, a:focus-visible, select:focus-visible {
           <span class="bgt-logo-mark">🏎️</span>
         </button>
         <div class="bgt-app-header-title">
-          <strong>Heat</strong>
+          <strong id="header-title">Heat</strong>
           <span>Companion</span>
         </div>
+        <div id="header-actions" class="bgt-header-actions"></div>
         <button type="button" class="bgt-hbtn" onclick="try{typeof toggleLanguage==='function'&&toggleLanguage();typeof bgtToggleLanguage==='function'&&bgtToggleLanguage()}catch(e){}">
           <span id="lang-btn-text">BG</span>
         </button>
@@ -759,14 +760,15 @@ button:focus-visible, a:focus-visible, select:focus-visible {
 
     function renderApp() {
       const container = document.getElementById('app-container');
+      if (!container) return;
       const headerActions = document.getElementById('header-actions');
       const headerTitle = document.getElementById('header-title');
 
       if (store.currentScreen === 'GameModeScreen') {
-        headerActions.innerHTML = '';
-        headerTitle.textContent = "HEAT: Pedal to the Metal";
+        if (headerActions) headerActions.innerHTML = '';
+        if (headerTitle) headerTitle.textContent = "HEAT: Pedal to the Metal";
       } else {
-        headerActions.innerHTML = ``;
+        if (headerActions) headerActions.innerHTML = '';
       }
 
       container.innerHTML = '';
