@@ -1751,8 +1751,8 @@ function renderLiveRaceScreen(roundIndex) {
 
           <div class="bg-surface rounded-2xl border border-gray-800 p-5 space-y-4">
             <h3 class="font-bold text-white text-base">Input Finish Positions</h3>
-            <p class="text-xs text-gray-400 mt-1 mb-2">Избрана позиция изчезва от списъка на другите.</p>
-            <div class="space-y-3 border-t border-gray-800 pt-3">
+            <p class="text-xs text-gray-400 mt-1 mb-2">Всяка позиция — само веднъж (изчезва от списъка).</p>
+            <div class="space-y-2 border-t border-gray-800 pt-3">
               ${setup.grid.map((item, gridIndex) => {
                 const totalPts = getCumulativePoints(item.name, roundIndex + 1);
                 let currentPos = setup.finishPositions[item.name];
@@ -1767,36 +1767,27 @@ function renderLiveRaceScreen(roundIndex) {
                   if (!isNaN(p)) taken[p] = g.name;
                 });
 
-                // Only positions still free, plus this driver's current one
-                let chips = '';
+                let opts = '<option value="">— позиция —</option>';
                 for (let p = 1; p <= setup.grid.length; p++) {
                   const owner = taken[p];
                   const isMine = currentPos === p;
-                  if (owner && !isMine) continue; // HIDE taken positions completely
-
-                  const active = isMine;
-                  const style = active
-                    ? 'min-width:2.4rem;height:2.4rem;border-radius:10px;font-weight:900;font-size:13px;border:1px solid #ef4444;background:#dc2626;color:#fff;cursor:pointer'
-                    : 'min-width:2.4rem;height:2.4rem;border-radius:10px;font-weight:900;font-size:13px;border:1px solid rgba(255,255,255,.14);background:#242428;color:#e5e7eb;cursor:pointer';
-                  chips += '<button type="button" style="' + style + '" onclick="window.setFinishPosition(' + roundIndex + ',' + gridIndex + ',' + p + ')">' + p + '</button>';
-                }
-                if (!chips) {
-                  chips = '<span style="font-size:12px;color:#9ca3af">Няма свободни позиции</span>';
+                  if (owner && !isMine) continue; // don't list taken spots
+                  opts += '<option value="' + p + '"' + (isMine ? ' selected' : '') + '>Pos ' + p + '</option>';
                 }
 
                 return `
-                  <div style="display:flex;flex-direction:column;gap:8px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.06)">
-                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-                      <div style="display:flex;align-items:center;gap:10px;min-width:0">
-                        <i class="fa-solid fa-car" style="color:${getCarColorHex(item.car)}"></i>
-                        <div style="min-width:0">
-                          <div style="font-weight:800;color:#fff;font-size:14px">${item.name}</div>
-                          <div style="font-size:11px;color:#9ca3af">${item.car}${currentPos ? ' · <b style="color:#f87171">P' + currentPos + '</b>' : ' · няма позиция'}</div>
-                        </div>
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06)">
+                    <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1">
+                      <i class="fa-solid fa-car flex-shrink-0" style="color:${getCarColorHex(item.car)}"></i>
+                      <div style="min-width:0">
+                        <div style="font-weight:800;color:#fff;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${item.name}</div>
+                        <div style="font-size:11px;color:#9ca3af">${item.car}${store.isChampionship ? ' · Sum ' + totalPts : ''}</div>
                       </div>
-                      ${store.isChampionship ? `<span style="font-size:11px;font-weight:800;color:#d1d5db">Sum ${totalPts}</span>` : ''}
                     </div>
-                    <div style="display:flex;flex-wrap:wrap;gap:6px">${chips}</div>
+                    <select
+                      onchange="window.setFinishPosition(${roundIndex}, ${gridIndex}, this.value === '' ? null : this.value)"
+                      style="flex-shrink:0;min-width:7.5rem;background:#242428;color:#f3f4f6;border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:10px 12px;font-size:13px;font-weight:800"
+                    >${opts}</select>
                   </div>
                 `;
               }).join('')}
