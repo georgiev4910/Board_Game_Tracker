@@ -43,6 +43,7 @@
     interactiveHero: localStorage.getItem('bgInteractiveHero') === '1',
     showSplash: localStorage.getItem('bgShowSplash') !== '0',
     homeCta: localStorage.getItem('bgHomeCta') !== '0',
+    formGuide: localStorage.getItem('bgFormGuide') !== '0',
     navStyle: localStorage.getItem('bgNavStyle') || 'bar',
     navCount: Number(localStorage.getItem('bgNavCount') || 3) || 3,
     navSlots: (function () {
@@ -80,6 +81,7 @@
     localStorage.setItem('bgInteractiveHero', s.interactiveHero ? '1' : '0');
     localStorage.setItem('bgShowSplash', s.showSplash ? '1' : '0');
     localStorage.setItem('bgHomeCta', s.homeCta !== false ? '1' : '0');
+    localStorage.setItem('bgFormGuide', s.formGuide !== false ? '1' : '0');
     localStorage.setItem('bgNavStyle', s.navStyle || 'bar');
     localStorage.setItem('bgNavCount', String(s.navCount || 3));
     try { localStorage.setItem('bgNavSlots', JSON.stringify(s.navSlots || [])); } catch (e) {}

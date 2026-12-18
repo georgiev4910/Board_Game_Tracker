@@ -604,6 +604,72 @@
     return html;
   };
 
+
+  BGT.getPlayerForm = function (player, n) {
+    n = n || 5;
+    if (!player) return [];
+    const logs = (BGT.getScopedLogs() || []).slice().sort(function (a, b) {
+      return new Date(b.date || 0) - new Date(a.date || 0);
+    });
+    const out = [];
+    for (let i = 0; i < logs.length && out.length < n; i++) {
+      const l = logs[i];
+      if (!l) continue;
+      if (l.type === 'coop') {
+        if ((l.participants || []).indexOf(player) === -1) continue;
+        out.push({
+          result: l.coopResult === 'win' ? 'W' : 'L',
+          game: l.game || '',
+          date: l.date || '',
+          id: l.id
+        });
+      } else {
+        const scores = l.scores || {};
+        if (!Object.prototype.hasOwnProperty.call(scores, player)) continue;
+        const winners = BGT.getPvpWinners(l);
+        let result = 'L';
+        if (winners.indexOf(player) !== -1) {
+          result = winners.length > 1 ? 'D' : 'W';
+        } else {
+          /* pure draw if all equal and no winners listed */
+          const vals = Object.keys(scores).map(function (k) { return Number(scores[k]); });
+          const max = Math.max.apply(null, vals);
+          const leaders = Object.keys(scores).filter(function (k) { return Number(scores[k]) === max; });
+          if (leaders.length > 1 && leaders.indexOf(player) !== -1) result = 'D';
+        }
+        out.push({ result: result, game: l.game || '', date: l.date || '', id: l.id });
+      }
+    }
+    return out;
+  };
+
+  BGT.renderFormGuide = function () {
+    const wrap = document.getElementById('homeFormGuide');
+    const dots = document.getElementById('homeFormDots');
+    if (!wrap || !dots) return;
+    const on = BGT.state.formGuide !== false;
+    const me = BGT.getMyLinkedPlayer();
+    const can = BGT.canViewStats();
+    if (!on || !can || !me) {
+      wrap.hidden = true;
+      dots.innerHTML = '';
+      return;
+    }
+    const form = BGT.getPlayerForm(me, 5);
+    wrap.hidden = false;
+    if (!form.length) {
+      dots.innerHTML = '<span class="home-form-empty">Няма записани партии още</span>';
+      return;
+    }
+    /* oldest left → newest right (football style) */
+    const ordered = form.slice().reverse();
+    dots.innerHTML = ordered.map(function (f) {
+      const label = f.result === 'W' ? 'П' : (f.result === 'D' ? 'Р' : 'З');
+      const title = (f.game || '') + ' · ' + (f.result === 'W' ? 'Победа' : (f.result === 'D' ? 'Равен' : 'Загуба'));
+      return '<span class="form-dot ' + f.result.toLowerCase() + '" title="' + BGT.esc(title) + '">' + label + '</span>';
+    }).join('');
+  };
+
   BGT.renderHome = function () {
     const me = BGT.getMyLinkedPlayer();
     const can = BGT.canViewStats();
@@ -648,6 +714,7 @@
     }
     const cta = document.querySelector('.home-cta');
     if (cta) cta.classList.toggle('hidden', BGT.state.homeCta === false);
+    if (typeof BGT.renderFormGuide === 'function') BGT.renderFormGuide();
 
     /* weekly one-liner under main */
     let weekEl = document.getElementById('homeWeekLine');
@@ -1251,6 +1318,10 @@
     });
     var g = document.getElementById('togGlass');
     if (g) g.classList.toggle('on', BGT.state.glassEffect !== false);
+    const fg = document.getElementById('togFormGuide');
+    if (fg) fg.classList.toggle('on', BGT.state.formGuide !== false);
+    const hc = document.getElementById('togHomeCta');
+    if (hc) hc.classList.toggle('on', BGT.state.homeCta !== false);
     if (typeof BGT.applyAppIconChoice === 'function') BGT.applyAppIconChoice();
     BGT.applyInteractivePrefs();
   };
@@ -1261,7 +1332,7 @@
     if (btn) btn.classList.toggle('on', !!BGT.state[key]);
     BGT.applyInteractivePrefs();
     BGT.toast(BGT.state[key] ? 'Включено' : 'Изключено', 'info');
-    if (key === 'homeCta' && typeof BGT.renderHome === 'function') BGT.renderHome();
+    if ((key === 'homeCta' || key === 'formGuide') && typeof BGT.renderHome === 'function') BGT.renderHome();
   };
 
   BGT.applyInteractivePrefs = function () {
@@ -2347,7 +2418,7 @@
   };
 
   BGT.setTheme = function (theme) {
-    BGT.state.theme = theme === 'light' ? 'light' : 'dark';
+    BGT.state.theme = (theme === 'light') ? 'light' : 'dark';
     BGT.applyChromeTheme();
     BGT.persistLocal();
     BGT.toast(BGT.state.theme === 'light' ? 'Светла тема' : 'Тъмна тема', 'info');
@@ -2572,6 +2643,10 @@ document.addEventListener('DOMContentLoaded', function () {
     });
     var g = document.getElementById('togGlass');
     if (g) g.classList.toggle('on', BGT.state.glassEffect !== false);
+    const fg = document.getElementById('togFormGuide');
+    if (fg) fg.classList.toggle('on', BGT.state.formGuide !== false);
+    const hc = document.getElementById('togHomeCta');
+    if (hc) hc.classList.toggle('on', BGT.state.homeCta !== false);
     (function () {
       const meta = document.querySelector('meta[name="theme-color"]');
       const colors = { dark: '#05080f', light: '#e7ecf4', glass: '#0b1220', xp: '#3a6ea5', w98: '#008080' };

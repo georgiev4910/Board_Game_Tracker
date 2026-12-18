@@ -87,6 +87,10 @@
         <button type="button" class="stat-pill stat-pill-btn" onclick="BGT.openHomeDetail('table')">
           <div class="n" id="homeStatTable">–</div><div class="l">На масата</div>
         </button>
+      <div class="home-form-wrap" id="homeFormGuide" hidden>
+        <div class="home-form-label">Последни 5</div>
+        <div class="home-form-dots" id="homeFormDots"></div>
+      </div>
       </div>
     </div>
     <div id="homeMain"></div>
@@ -388,6 +392,10 @@
         <div class="list-row" style="margin-top:12px">
           <div class="meta"><div class="title">Бутони на началото</div><div class="sub">Запиши / Какво играем</div></div>
           <button type="button" class="toggle" id="togHomeCta" onclick="BGT.togglePref('homeCta', this)"></button>
+        </div>
+        <div class="list-row" style="margin-top:12px">
+          <div class="meta"><div class="title">Форма · последни 5</div><div class="sub">Точки W / D / L като във футбол</div></div>
+          <button type="button" class="toggle" id="togFormGuide" onclick="BGT.togglePref('formGuide', this)"></button>
         </div>
         <div class="field" style="margin-top:14px"><label>Навигация · вид</label>
           <div class="chip-row" id="navStyleChips">

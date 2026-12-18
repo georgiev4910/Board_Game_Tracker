@@ -10,7 +10,7 @@ html[data-theme="dark"] {
   --border: rgba(148, 163, 184, 0.16);
   --border-strong: rgba(148, 163, 184, 0.28);
   --text: #f8fafc;
-  --muted: #a5b4c8;
+  --muted: #b6c2d4;
   --faint: #7c8da3;
   --accent: #22c55e;
   --accent-2: #4ade80;
@@ -48,7 +48,7 @@ html[data-theme="light"] {
   --border: rgba(15, 23, 42, 0.12);
   --border-strong: rgba(15, 23, 42, 0.2);
   --text: #0f172a;
-  --muted: #334155;
+  --muted: #475569;
   --faint: #64748b;
   --accent: #15803d;
   --accent-2: #166534;
