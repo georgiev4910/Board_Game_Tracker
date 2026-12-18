@@ -674,50 +674,134 @@
     if (wrap) wrap.hidden = true;
   };
 
+  BGT.renderHomeEmpty = function (kind) {
+    const empty = document.getElementById('homeEmpty');
+    const card = document.getElementById('homeEmptyCard');
+    if (!empty || !card) return;
+    let html = '';
+    if (kind === 'guest') {
+      html =
+        '<h3>Добре дошъл</h3>' +
+        '<p>Като гост можеш да ползваш Companions и рандомайзера. Статистиките и записът на партии се пазят само с акаунт.</p>' +
+        '<div class="home-empty-actions">' +
+        '<button type="button" class="btn btn-primary" onclick="BGT.go(\'companions\')">Отвори Companions</button>' +
+        '<button type="button" class="btn btn-secondary" onclick="BGT.go(\'random\')">Какво да играем?</button>' +
+        '<button type="button" class="btn btn-secondary" onclick="BGT.go(\'more\')">Вход за статистики</button>' +
+        '</div>';
+    } else if (kind === 'link') {
+      html =
+        '<h3>Свържи профила си</h3>' +
+        '<p>Влязъл си, но още няма „Аз съм“. Свържи играч, за да видиш лични статистики.</p>' +
+        '<div class="home-empty-actions">' +
+        '<button type="button" class="btn btn-primary" onclick="BGT.go(\'more\')">Към акаунт</button>' +
+        '<button type="button" class="btn btn-secondary" onclick="BGT.go(\'companions\')">Companions</button>' +
+        '</div>';
+    } else if (kind === 'first-game') {
+      html =
+        '<h3>Добави първата си игра</h3>' +
+        '<p>Библиотеката е празна. Добави игра, за да записваш партии и да ползваш рандомайзера с твоите кутии.</p>' +
+        '<div class="home-empty-actions">' +
+        '<button type="button" class="btn btn-primary" onclick="BGT.go(\'more\')">Към библиотека / игри</button>' +
+        '<button type="button" class="btn btn-secondary" onclick="BGT.go(\'companions\')">Междувременно · Companions</button>' +
+        '</div>';
+    } else if (kind === 'first-log') {
+      html =
+        '<h3>Запиши първата партия</h3>' +
+        '<p>Имаш игри в библиотеката, но още няма резултати. Първият запис отключва статистики и H2H.</p>' +
+        '<div class="home-empty-actions">' +
+        '<button type="button" class="btn btn-primary" onclick="BGT.go(\'log\')">Запиши партия</button>' +
+        '<button type="button" class="btn btn-secondary" onclick="BGT.go(\'random\')">Какво да играем?</button>' +
+        '</div>';
+    }
+    card.innerHTML = html;
+    empty.classList.toggle('hidden', !html);
+  };
+
   BGT.renderHome = function () {
     const me = BGT.getMyLinkedPlayer();
     const can = BGT.canViewStats();
+    const logged = BGT.isLoggedIn();
+    const activeGames = (typeof BGT.getActiveGames === 'function')
+      ? BGT.getActiveGames()
+      : Object.keys(BGT.state.myGamesObj || {}).filter(function (g) {
+          return typeof BGT.isGameActive !== 'function' || BGT.isGameActive(g);
+        });
+    const gameCount = activeGames.length;
+    const scoped = can ? (BGT.getScopedLogs() || []) : [];
+    const logCount = scoped.length;
+
     const guest = document.getElementById('homeGuest');
     const guestText = document.getElementById('homeGuestText');
+    const guestTitle = document.getElementById('homeGuestTitle');
     if (guest) {
       let show = false;
-      let msg = '';
-      if (!BGT.isLoggedIn()) {
+      if (!logged) {
         show = true;
-        msg = 'Влез в акаунт, за да sync-ваш между устройства.';
+        if (guestTitle) guestTitle.textContent = 'Гост режим';
+        if (guestText) {
+          guestText.textContent =
+            'Статистиките и sync се пазят само с акаунт. Като гост ползвай Companions и рандомайзера без проблем.';
+        }
       } else if (!me) {
         show = true;
-        msg = 'Свържи „Аз съм“ в Още → Акаунт.';
+        if (guestTitle) guestTitle.textContent = 'Почти готово';
+        if (guestText) {
+          guestText.textContent = 'Свържи „Аз съм“ в Още → Акаунт, за да видиш лични статистики.';
+        }
       }
       guest.classList.toggle('hidden', !show);
-      if (guestText && msg) guestText.textContent = msg;
     }
+
+    // Empty states — only for new/empty accounts, never for users with data
+    let emptyKind = '';
+    if (!logged) emptyKind = 'guest';
+    else if (!me) emptyKind = 'link';
+    else if (gameCount === 0) emptyKind = 'first-game';
+    else if (logCount === 0) emptyKind = 'first-log';
+    BGT.renderHomeEmpty(emptyKind);
 
     const hello = document.getElementById('homeHello');
-    if (hello) hello.textContent = me ? ('Здравей, ' + me) : 'Board Game Tracker';
+    if (hello) {
+      hello.textContent = me ? ('Здравей, ' + me) : (logged ? 'Board Game Tracker' : 'Board Game Tracker');
+    }
     const sub = document.getElementById('homeSub');
     if (sub) {
-      sub.textContent = can
-        ? 'Готови за следващата партия?'
-        : 'Влез, за да записваш и виждаш статистики.';
+      if (can && logCount > 0) sub.textContent = 'Готови за следващата партия?';
+      else if (can && gameCount > 0) sub.textContent = 'Време е за първия запис.';
+      else if (can) sub.textContent = 'Започни с библиотеката от игри.';
+      else if (logged) sub.textContent = 'Свържи играч, за да отключиш статистиките.';
+      else sub.textContent = 'Companions и рандомайзер · без акаунт.';
     }
 
-    const scoped = can ? (BGT.getScopedLogs() || []) : [];
     const set = function (id, v) {
       const el = document.getElementById(id);
       if (el) el.textContent = v;
     };
-    set('homeStatGames', can ? new Set(scoped.map(function (l) { return l.game; })).size : '–');
-    set('homeStatLogs', can ? scoped.length : '–');
-    set('homeStatTable', BGT.getTableGroup().length || '–');
+    set('homeStatGames', can ? gameCount : '–');
+    set('homeStatLogs', can ? logCount : '–');
+    set('homeStatTable', can ? (BGT.getTableGroup().length || '–') : '–');
+
+    const summary = document.getElementById('homeSummaryPanel');
+    if (summary) summary.classList.toggle('is-dimmed', !can);
 
     const main = document.getElementById('homeMain');
     if (main) {
-      const mode = BGT.state.homeMode === 'table' ? 'table' : 'h2h';
-      main.innerHTML = mode === 'table' ? BGT.renderHomeWinsTable() : BGT.renderHomeH2H();
+      if (!can || logCount === 0) {
+        main.innerHTML = '';
+      } else {
+        const mode = BGT.state.homeMode === 'table' ? 'table' : 'h2h';
+        main.innerHTML = mode === 'table' ? BGT.renderHomeWinsTable() : BGT.renderHomeH2H();
+      }
     }
+
     const cta = document.querySelector('.home-cta');
-    if (cta) cta.classList.toggle('hidden', BGT.state.homeCta === false);
+    if (cta) {
+      // Show CTAs for logged users with data; hide for pure empty onboarding (empty card has buttons)
+      const hideCta = (BGT.state.homeCta === false) || (!can) || (can && logCount === 0 && gameCount === 0);
+      // For first-log keep main CTAs visible alongside empty card is ok - or hide duplicate
+      const hideDup = (!can) || (can && logCount === 0);
+      cta.classList.toggle('hidden', BGT.state.homeCta === false || hideDup);
+    }
     if (typeof BGT.renderFormGuide === 'function') BGT.renderFormGuide();
 
     /* weekly one-liner under main */
@@ -768,7 +852,7 @@
 
   BGT.openMyStats = function () {
     if (!BGT.isLoggedIn()) {
-      BGT.toast('Влез в акаунт от Още', 'info');
+      BGT.toast('Статистиките са достъпни само с акаунт', 'info');
       return BGT.go('more');
     }
     if (!BGT.getMyLinkedPlayer()) {
@@ -898,7 +982,7 @@
 
   BGT.submitLog = async function () {
     if (!BGT.isLoggedIn()) {
-      BGT.toast('Влез в акаунт', 'info');
+      BGT.toast('Записът на партии изисква акаунт — статистиките се пазят само след вход', 'info');
       BGT.go('more');
       return;
     }
@@ -1607,7 +1691,7 @@
 
   BGT.submitLog = async function () {
     if (!BGT.isLoggedIn()) {
-      BGT.toast('Влез в акаунт', 'info');
+      BGT.toast('Записът на партии изисква акаунт — статистиките се пазят само след вход', 'info');
       BGT.go('more');
       return;
     }

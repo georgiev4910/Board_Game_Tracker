@@ -2722,3 +2722,66 @@ html[data-theme="light"] .form-dot.empty {
   background: rgba(15,23,42,.12) !important;
 }
 .home-form-wrap[hidden] { display: none !important; }
+
+/* Guest + empty onboarding */
+.guest-banner {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border));
+  background: color-mix(in srgb, var(--accent) 10%, var(--card));
+  margin-bottom: 12px;
+}
+.guest-banner.hidden { display: none !important; }
+.guest-banner-title {
+  font-weight: 900;
+  font-size: 13px;
+  margin-bottom: 4px;
+  color: var(--text);
+}
+.guest-banner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.home-empty {
+  margin-bottom: 12px;
+}
+.home-empty.hidden { display: none !important; }
+.home-empty-card {
+  padding: 20px 18px;
+  border-radius: 18px;
+  border: 1px dashed color-mix(in srgb, var(--accent) 40%, var(--border));
+  background: color-mix(in srgb, var(--accent) 8%, var(--card));
+  text-align: center;
+}
+.home-empty-card h3 {
+  margin: 0 0 8px;
+  font-size: 17px;
+  font-weight: 900;
+  color: var(--text);
+}
+.home-empty-card p {
+  margin: 0 0 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  line-height: 1.45;
+}
+.home-empty-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.home-empty-actions .btn {
+  width: 100%;
+  min-height: 48px;
+  font-weight: 800;
+}
+.home-summary.is-dimmed {
+  opacity: 0.45;
+  pointer-events: none;
+}

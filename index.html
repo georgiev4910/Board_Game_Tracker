@@ -71,12 +71,19 @@
     </div>
     <div class="guest-banner hidden" id="homeGuest">
       <img class="icon" src="./icons/ui-user.svg" alt="">
-      <div>
-        <div id="homeGuestText">Влез и свържи „Аз съм“ за sync и статистики.</div>
-        <button type="button" class="btn btn-secondary btn-compact" style="margin-top:8px" onclick="BGT.go('more')">Към акаунт</button>
+      <div style="flex:1;min-width:0">
+        <div class="guest-banner-title" id="homeGuestTitle">Гост режим</div>
+        <div id="homeGuestText">Статистиките се пазят само с акаунт. Като гост ползвай Companions и рандомайзера свободно.</div>
+        <div class="guest-banner-actions">
+          <button type="button" class="btn btn-secondary btn-compact" onclick="BGT.go('companions')">Companions</button>
+          <button type="button" class="btn btn-primary btn-compact" onclick="BGT.go('more')">Вход</button>
+        </div>
       </div>
     </div>
-    <div class="panel home-summary">
+    <div class="home-empty hidden" id="homeEmpty">
+      <div class="home-empty-card" id="homeEmptyCard"></div>
+    </div>
+    <div class="panel home-summary" id="homeSummaryPanel">
       <div class="grid-3">
         <button type="button" class="stat-pill stat-pill-btn" onclick="BGT.openHomeDetail('games')">
           <div class="n" id="homeStatGames">–</div><div class="l">Игри</div>
