@@ -1644,7 +1644,44 @@ html.bgt-embed main#app-container {
       `;
     }
 
-    function renderLiveRaceScreen(roundIndex) {
+    
+    window.setFinishPosition = function(roundIndex, playerName, rawVal) {
+      try {
+        const setup = store.isChampionship ? store.championship[roundIndex] : store.singleRace;
+        if (!setup) return;
+        if (!setup.finishPositions) setup.finishPositions = {};
+        const val = (rawVal === '' || rawVal == null || rawVal === 'null') ? null : parseInt(rawVal, 10);
+        if (val != null && (isNaN(val) || val < 1)) return;
+
+        // Clear this position from anyone else
+        if (val != null) {
+          Object.keys(setup.finishPositions).forEach(function (n) {
+            if (n !== playerName && Number(setup.finishPositions[n]) === val) {
+              setup.finishPositions[n] = null;
+            }
+          });
+        }
+        setup.finishPositions[playerName] = val;
+
+        // Safety pass: no duplicates allowed
+        const seen = {};
+        Object.keys(setup.finishPositions).forEach(function (n) {
+          const p = setup.finishPositions[n];
+          if (p == null || p === '') return;
+          const num = Number(p);
+          if (seen[num] && seen[num] !== n) {
+            setup.finishPositions[n] = null;
+          } else {
+            seen[num] = n;
+          }
+        });
+        renderApp();
+      } catch (e) {
+        console.error('setFinishPosition', e);
+      }
+    };
+
+function renderLiveRaceScreen(roundIndex) {
       if (store.isChampionship && !store.championship[roundIndex]) {
         store.championship[roundIndex] = createNewRaceSetup();
       }
@@ -1693,6 +1730,7 @@ html.bgt-embed main#app-container {
 
           <div class="bg-surface rounded-2xl border border-gray-800 p-5 space-y-4">
             <h3 class="font-bold text-white text-base">Input Finish Positions</h3>
+            <p class="text-xs text-gray-400 mt-1 mb-2">Всяка позиция може да е само на един състезател.</p>
             <div class="space-y-3 border-t border-gray-800 pt-3">
               ${setup.grid.map(item => {
                 const totalPts = getCumulativePoints(item.name, roundIndex + 1);
@@ -1700,49 +1738,43 @@ html.bgt-embed main#app-container {
                   ? null
                   : Number(setup.finishPositions[item.name]);
 
-                const occupied = new Set();
+                const occupiedBy = {};
                 Object.keys(setup.finishPositions || {}).forEach(function (name) {
-                  if (name === item.name) return;
                   const p = setup.finishPositions[name];
                   if (p == null || p === '') return;
-                  occupied.add(Number(p));
+                  occupiedBy[Number(p)] = name;
                 });
 
-                let opts = '<option value="">—</option>';
+                const nameSafe = String(item.name).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                let chips = '';
                 for (let p = 1; p <= setup.grid.length; p++) {
-                  const taken = occupied.has(p);
-                  const sel = currentPos === p ? ' selected' : '';
-                  const dis = (taken && currentPos !== p) ? ' disabled' : '';
-                  const label = taken && currentPos !== p ? ('Pos ' + p + ' ✓') : ('Pos ' + p);
-                  opts += '<option value="' + p + '"' + sel + dis + '>' + label + '</option>';
+                  const owner = occupiedBy[p];
+                  const isMine = currentPos === p;
+                  const taken = owner && owner !== item.name;
+                  let style = 'min-width:2.25rem;height:2.25rem;border-radius:10px;font-weight:900;font-size:13px;border:1px solid rgba(255,255,255,.12);';
+                  if (isMine) style += 'background:#dc2626;color:#fff;border-color:#ef4444;';
+                  else if (taken) style += 'background:#1f2937;color:#6b7280;opacity:0.55;';
+                  else style += 'background:#242428;color:#e5e7eb;';
+                  if (taken) {
+                    chips += '<button type="button" disabled style="' + style + 'cursor:not-allowed" title="Заето от ' + String(owner).replace(/"/g, '') + '">' + p + '</button>';
+                  } else {
+                    chips += '<button type="button" style="' + style + 'cursor:pointer" onclick="window.setFinishPosition(' + roundIndex + ', \'' + nameSafe + '\', ' + (isMine ? 'null' : p) + ')">' + p + '</button>';
+                  }
                 }
 
                 return `
-                  <div class="flex items-center justify-between py-2.5 border-b border-gray-800/60 last:border-0 gap-3">
-                    <div class="flex items-center space-x-3 min-w-0">
-                      <i class="fa-solid fa-car flex-shrink-0" style="color: ${getCarColorHex(item.car)}"></i>
-                      <div class="min-w-0">
-                        <span class="font-bold text-white text-sm block truncate">${item.name}</span>
-                        <span class="text-xs text-gray-400">${item.car}</span>
+                  <div style="display:flex;flex-direction:column;gap:8px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.06)">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+                      <div style="display:flex;align-items:center;gap:10px;min-width:0">
+                        <i class="fa-solid fa-car" style="color:${getCarColorHex(item.car)}"></i>
+                        <div style="min-width:0">
+                          <div style="font-weight:800;color:#fff;font-size:14px">${item.name}</div>
+                          <div style="font-size:11px;color:#9ca3af">${item.car}${currentPos ? ' · P' + currentPos : ''}</div>
+                        </div>
                       </div>
+                      ${store.isChampionship ? `<span style="font-size:11px;font-weight:800;color:#d1d5db">Sum ${totalPts}</span>` : ''}
                     </div>
-                    <div class="flex items-center space-x-2 flex-shrink-0">
-                      <select onchange="
-                        const val = this.value === '' ? null : parseInt(this.value, 10);
-                        if (val != null) {
-                          Object.keys(setup.finishPositions || {}).forEach(function(n) {
-                            if (n !== '${item.name}' && Number(setup.finishPositions[n]) === val) {
-                              setup.finishPositions[n] = null;
-                            }
-                          });
-                        }
-                        setup.finishPositions['${item.name}'] = val;
-                        renderApp();
-                      " class="bg-surfaceContainer border border-gray-700 rounded-xl px-3 py-2 text-white text-sm font-semibold min-w-[7rem]">
-                        ${opts}
-                      </select>
-                      ${store.isChampionship ? `<span class="text-xs font-bold text-gray-300 w-16 text-right">Sum: ${totalPts}</span>` : ''}
-                    </div>
+                    <div style="display:flex;flex-wrap:wrap;gap:6px">${chips}</div>
                   </div>
                 `;
               }).join('')}
