@@ -26,6 +26,49 @@
   <!-- Google Fonts Inter -->
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
+
+/* HARD layout — never depend on Tailwind for shell */
+html, body {
+  height: 100% !important;
+  margin: 0 !important;
+  background: #0c0c0e !important;
+  color: #f3f4f6 !important;
+}
+body {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  min-height: 100dvh !important;
+}
+.app-shell {
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  max-width: 520px !important;
+  margin: 0 auto !important;
+  min-height: 100dvh !important;
+  height: 100% !important;
+  background: #0c0c0e !important;
+  overflow: hidden !important;
+  position: relative !important;
+}
+#bgt-top { flex-shrink: 0 !important; }
+#app-container, main#app-container {
+  display: block !important;
+  flex: 1 1 auto !important;
+  min-height: 50vh !important;
+  height: auto !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+  padding: 16px !important;
+  color: #f3f4f6 !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  position: relative !important;
+  z-index: 1 !important;
+}
+
     body {
       font-family: 'Inter', system-ui, sans-serif;
       background:
@@ -933,35 +976,27 @@ html.bgt-embed main#app-container {
 
     function renderGameModeScreen() {
       return `
-        <div class="flex flex-col items-center justify-center py-12 px-4 animate-fade-in">
-          <div class="text-center mb-8">
-            <span class="bg-red-500/10 text-red-500 border border-red-500/20 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider">Board Game Companion</span>
-            <h2 class="text-3xl sm:text-4xl font-extrabold text-white mt-3">Ready to Race?</h2>
-            <p class="text-gray-400 text-sm mt-2 max-w-md mx-auto">Select your game mode configuration to generate tracks, weather, corner tokens, special rules, and manage your live racing championship.</p>
+        <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 16px;color:#f3f4f6;text-align:center;min-height:60vh;box-sizing:border-box">
+          <div style="margin-bottom:28px;max-width:28rem">
+            <span style="display:inline-block;background:rgba(239,68,68,.12);color:#ef4444;border:1px solid rgba(239,68,68,.25);padding:4px 12px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase">Board Game Companion</span>
+            <h2 style="margin:12px 0 8px;font-size:28px;font-weight:900;color:#fff;letter-spacing:-0.02em">Ready to Race?</h2>
+            <p style="margin:0;color:#9ca3af;font-size:14px;line-height:1.45">Избери режим — писти, време, ъгли и шампионат.</p>
           </div>
-
-          <div class="w-full max-w-md space-y-4">
-            <button onclick="store.isCustom = false; resetData(); navigateTo('ExpansionScreen');" class="w-full bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 text-white font-semibold py-4 px-6 rounded-2xl shadow-xl shadow-red-900/20 flex items-center justify-center space-x-3 transition transform active:scale-98">
-              <i class="fa-solid fa-shuffle text-xl"></i>
-              <span class="text-lg">Random Game Mode</span>
+          <div style="width:100%;max-width:28rem;display:flex;flex-direction:column;gap:12px">
+            <button type="button" onclick="store.isCustom=false;resetData();navigateTo('ExpansionScreen');"
+              style="width:100%;background:linear-gradient(90deg,#dc2626,#b91c1c);color:#fff;font-weight:800;font-size:16px;padding:16px 18px;border:0;border-radius:16px;cursor:pointer;box-shadow:0 12px 28px rgba(185,28,28,.3)">
+              🎲 Random Game Mode
             </button>
-
-            <button onclick="store.isCustom = true; resetData(); navigateTo('ExpansionScreen');" class="w-full bg-surface hover:bg-surfaceContainer text-white font-semibold py-4 px-6 rounded-2xl border border-gray-700 shadow-lg flex items-center justify-center space-x-3 transition transform active:scale-98">
-              <i class="fa-solid fa-sliders text-xl text-red-500"></i>
-              <span class="text-lg">Custom Game Mode</span>
+            <button type="button" onclick="store.isCustom=true;resetData();navigateTo('ExpansionScreen');"
+              style="width:100%;background:#242428;color:#f3f4f6;font-weight:800;font-size:16px;padding:16px 18px;border:1px solid rgba(255,255,255,.1);border-radius:16px;cursor:pointer">
+              ⚙️ Custom Game Mode
             </button>
-
-            ${store.history.length > 0 ? `
-              <div class="pt-6 border-t border-gray-800">
-                <button onclick="navigateTo('HistoryScreen')" class="w-full bg-surface hover:bg-surfaceContainer text-gray-300 font-medium py-3 px-6 rounded-2xl border border-gray-800 flex items-center justify-center space-x-2 transition">
-                  <i class="fa-solid fa-clock-rotate-left text-amber-500"></i>
-                  <span>View History (${store.history.length})</span>
-                </button>
-              </div>
-            ` : ''}
+            <button type="button" onclick="navigateTo('HistoryScreen');"
+              style="width:100%;background:transparent;color:#9ca3af;font-weight:700;font-size:14px;padding:12px;border:1px solid rgba(255,255,255,.08);border-radius:14px;cursor:pointer">
+              📜 History
+            </button>
           </div>
-        </div>
-      `;
+        </div>`;
     }
 
     function renderHistoryScreen() {
@@ -1732,24 +1767,30 @@ html.bgt-embed main#app-container {
       saveStorage();
     }
 
-    window.onload = function() {
+    function bootHeat() {
       try {
+        if (window.__heatBooted) return;
         loadStorage();
         renderApp();
+        window.__heatBooted = true;
         var c = document.getElementById('app-container');
-        if (c && !c.innerHTML.trim()) {
-          c.innerHTML = '<div style="padding:24px;color:#f3f4f6;text-align:center"><h2 style="color:#fff">Heat</h2><p style="color:#9ca3af;margin:12px 0">Не успя да се зареди UI. Опитай refresh.</p><button type="button" onclick="location.reload()" style="background:#dc2626;color:#fff;border:0;border-radius:12px;padding:12px 18px;font-weight:700">Презареди</button></div>';
+        if (c && !String(c.innerHTML || '').trim()) {
+          c.innerHTML = '<div style="padding:24px;color:#f3f4f6;text-align:center"><h2 style="color:#fff">Heat</h2><p style="color:#9ca3af">UI празен — натисни Презареди.</p><button type="button" onclick="location.reload()" style="margin-top:12px;background:#dc2626;color:#fff;border:0;border-radius:12px;padding:12px 18px;font-weight:800">Презареди</button></div>';
         }
       } catch (err) {
         console.error('Heat boot error', err);
         var c = document.getElementById('app-container');
-        if (c) c.innerHTML = '<div style="padding:24px;color:#fecaca"><b>Heat error</b><pre style="white-space:pre-wrap;color:#fca5a5;font-size:12px">' + String(err && err.message || err) + '</pre></div>';
+        if (c) c.innerHTML = '<div style="padding:24px;color:#fecaca"><b>Heat error</b><pre style="white-space:pre-wrap;font-size:12px;color:#fca5a5">' + String(err && err.message || err) + '</pre><button type="button" onclick="location.reload()" style="margin-top:12px;background:#dc2626;color:#fff;border:0;border-radius:12px;padding:12px 18px">Презареди</button></div>';
       }
-    };
-    // Also boot if script loads after window load
-    if (document.readyState === 'complete') {
-      setTimeout(function(){ try { if (document.getElementById('app-container') && !document.getElementById('app-container').innerHTML.trim()) { loadStorage(); renderApp(); } } catch(e){} }, 0);
     }
+    window.onload = bootHeat;
+    if (document.readyState === 'complete' || document.readyState === 'interactive') {
+      setTimeout(bootHeat, 0);
+    } else {
+      document.addEventListener('DOMContentLoaded', bootHeat);
+    }
+    setTimeout(function () { if (!window.__heatBooted) bootHeat(); }, 400);
+    setTimeout(function () { if (!window.__heatBooted) bootHeat(); }, 1200);
   </script>
 
 <script>

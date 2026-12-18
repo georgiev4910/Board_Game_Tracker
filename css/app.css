@@ -1529,12 +1529,13 @@ body.companion-open .app-shell { padding-bottom: 0; }
   flex: 1;
   width: 100%;
   border: 0;
-  background: var(--bg0);
+  background: #0c0c0e;
   min-height: 0;
-  opacity: 0;
-  transition: opacity 0.35s var(--ease, ease);
+  height: 100%;
+  opacity: 1 !important;
+  transition: none;
 }
-.companion-frame.is-ready { opacity: 1; }
+.companion-frame.is-ready { opacity: 1 !important; }
 .companion-loading {
   position: absolute;
   inset: 0;

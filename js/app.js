@@ -114,14 +114,22 @@
     if (frame) {
       frame.classList.remove('is-ready');
       const src = c.path + (c.path.indexOf('?') >= 0 ? '&' : '?') + 'embed=1';
-      frame.onload = function () {
+      function markReady() {
         frame.classList.add('is-ready');
         if (loading) loading.classList.add('hide');
         try {
           frame.contentWindow.postMessage({ type: 'bgt-parent', event: 'embed' }, '*');
         } catch (e) {}
+      }
+      frame.onload = markReady;
+      frame.onerror = function () {
+        markReady();
+        BGT.toast('Companion не се зареди', 'error');
       };
       frame.src = src;
+      /* never leave black/blank forever */
+      setTimeout(markReady, 800);
+      setTimeout(markReady, 2500);
     }
 
     document.body.classList.add('companion-open');
