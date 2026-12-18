@@ -532,18 +532,35 @@
         gSafe + '\')">Реванш · ' + BGT.esc(lastGame) + '</button>';
     }
 
+        function formDotsHtml(player) {
+      if (BGT.state.formGuide === false) return '';
+      const form = BGT.getPlayerForm(player, 5);
+      if (!form.length) {
+        return '<div class="h2h-form" title="Няма партии"><span class="form-dot empty"></span><span class="form-dot empty"></span><span class="form-dot empty"></span><span class="form-dot empty"></span><span class="form-dot empty"></span></div>';
+      }
+      const ordered = form.slice().reverse();
+      while (ordered.length < 5) ordered.unshift(null);
+      return '<div class="h2h-form" aria-label="Последни 5">' + ordered.map(function (f) {
+        if (!f) return '<span class="form-dot empty"></span>';
+        const title = (f.game || '') + ' · ' + (f.result === 'W' ? 'Победа' : (f.result === 'D' ? 'Равен' : 'Загуба'));
+        return '<span class="form-dot ' + f.result.toLowerCase() + '" title="' + BGT.esc(title) + '"></span>';
+      }).join('') + '</div>';
+    }
+
     return '<div class="panel"><h3>Head-to-head</h3>' +
       '<div class="home-h2h">' +
-      '<div>' + nameSelect('left', a) + '<div class="sub">' + aw + ' победи</div></div>' +
+      '<div class="h2h-side">' + nameSelect('left', a) + '<div class="sub">' + aw + ' победи</div>' + formDotsHtml(a) + '</div>' +
       '<div class="score">' + aw + '–' + bw + '</div>' +
-      '<div>' + nameSelect('right', b) + '<div class="sub">' + bw + ' победи</div></div>' +
+      '<div class="h2h-side">' + nameSelect('right', b) + '<div class="sub">' + bw + ' победи</div>' + formDotsHtml(b) + '</div>' +
       '</div>' +
       '<div class="home-h2h-bar">' +
       '<span class="h2h-seg ' + (aw > bw ? 'win' : (aw < bw ? 'lose' : 'tie')) + '" style="flex:' + Math.max(aw, 0.0001) + '"></span>' +
       '<span class="h2h-seg ' + (bw > aw ? 'win' : (bw < aw ? 'lose' : 'tie')) + '" style="flex:' + Math.max(bw, 0.0001) + '"></span>' +
       '</div>' +
-      '<div class="hint" style="margin-top:8px">' + n + ' директни 1v1</div>' +
+      (BGT.state.formGuide !== false ? '<div class="h2h-form-caption">Последни 5</div>' : '') +
+      '<div class="hint" style="margin-top:6px">' + n + ' директни 1v1</div>' +
       rematch + '</div>';
+
   };
 
   BGT.renderHomeWinsTable = function () {
@@ -644,30 +661,9 @@
   };
 
   BGT.renderFormGuide = function () {
+    /* Form dots live inside H2H panel under each player */
     const wrap = document.getElementById('homeFormGuide');
-    const dots = document.getElementById('homeFormDots');
-    if (!wrap || !dots) return;
-    const on = BGT.state.formGuide !== false;
-    const me = BGT.getMyLinkedPlayer();
-    const can = BGT.canViewStats();
-    if (!on || !can || !me) {
-      wrap.hidden = true;
-      dots.innerHTML = '';
-      return;
-    }
-    const form = BGT.getPlayerForm(me, 5);
-    wrap.hidden = false;
-    if (!form.length) {
-      dots.innerHTML = '<span class="home-form-empty">Няма записани партии още</span>';
-      return;
-    }
-    /* oldest left → newest right (football style) */
-    const ordered = form.slice().reverse();
-    dots.innerHTML = ordered.map(function (f) {
-      const label = f.result === 'W' ? 'П' : (f.result === 'D' ? 'Р' : 'З');
-      const title = (f.game || '') + ' · ' + (f.result === 'W' ? 'Победа' : (f.result === 'D' ? 'Равен' : 'Загуба'));
-      return '<span class="form-dot ' + f.result.toLowerCase() + '" title="' + BGT.esc(title) + '">' + label + '</span>';
-    }).join('');
+    if (wrap) wrap.hidden = true;
   };
 
   BGT.renderHome = function () {
