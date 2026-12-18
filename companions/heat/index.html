@@ -1645,36 +1645,57 @@ html.bgt-embed main#app-container {
     }
 
     
-    window.setFinishPosition = function(roundIndex, playerName, rawVal) {
+    
+    window.setFinishPosition = function(roundIndex, gridIndex, rawVal) {
       try {
-        const setup = store.isChampionship ? store.championship[roundIndex] : store.singleRace;
-        if (!setup) return;
+        const setup = store.isChampionship
+          ? store.championship[roundIndex]
+          : store.singleRace;
+        if (!setup || !setup.grid) return;
+        const item = setup.grid[gridIndex];
+        if (!item) return;
         if (!setup.finishPositions) setup.finishPositions = {};
-        const val = (rawVal === '' || rawVal == null || rawVal === 'null') ? null : parseInt(rawVal, 10);
-        if (val != null && (isNaN(val) || val < 1)) return;
 
-        // Clear this position from anyone else
+        const playerName = item.name;
+        let val = (rawVal === '' || rawVal == null || rawVal === 'null') ? null : parseInt(rawVal, 10);
+        if (val != null && (isNaN(val) || val < 1 || val > setup.grid.length)) val = null;
+
+        // Toggle off if same position clicked again
+        if (val != null && Number(setup.finishPositions[playerName]) === val) {
+          val = null;
+        }
+
+        // Assign
+        setup.finishPositions[playerName] = val;
+
+        // Enforce uniqueness: only one driver per position
         if (val != null) {
-          Object.keys(setup.finishPositions).forEach(function (n) {
-            if (n !== playerName && Number(setup.finishPositions[n]) === val) {
-              setup.finishPositions[n] = null;
+          setup.grid.forEach(function (g, idx) {
+            if (idx === gridIndex) return;
+            if (Number(setup.finishPositions[g.name]) === val) {
+              setup.finishPositions[g.name] = null;
             }
           });
         }
-        setup.finishPositions[playerName] = val;
 
-        // Safety pass: no duplicates allowed
-        const seen = {};
-        Object.keys(setup.finishPositions).forEach(function (n) {
-          const p = setup.finishPositions[n];
-          if (p == null || p === '') return;
-          const num = Number(p);
-          if (seen[num] && seen[num] !== n) {
+        // Final sanitize: drop invalid / duplicate values
+        const used = {};
+        setup.grid.forEach(function (g) {
+          const n = g.name;
+          let p = setup.finishPositions[n];
+          if (p == null || p === '') {
+            setup.finishPositions[n] = null;
+            return;
+          }
+          p = Number(p);
+          if (isNaN(p) || p < 1 || p > setup.grid.length || used[p]) {
             setup.finishPositions[n] = null;
           } else {
-            seen[num] = n;
+            used[p] = true;
+            setup.finishPositions[n] = p;
           }
         });
+
         renderApp();
       } catch (e) {
         console.error('setFinishPosition', e);
@@ -1730,36 +1751,37 @@ function renderLiveRaceScreen(roundIndex) {
 
           <div class="bg-surface rounded-2xl border border-gray-800 p-5 space-y-4">
             <h3 class="font-bold text-white text-base">Input Finish Positions</h3>
-            <p class="text-xs text-gray-400 mt-1 mb-2">Всяка позиция може да е само на един състезател.</p>
+            <p class="text-xs text-gray-400 mt-1 mb-2">Избрана позиция изчезва от списъка на другите.</p>
             <div class="space-y-3 border-t border-gray-800 pt-3">
-              ${setup.grid.map(item => {
+              ${setup.grid.map((item, gridIndex) => {
                 const totalPts = getCumulativePoints(item.name, roundIndex + 1);
-                const currentPos = setup.finishPositions[item.name] == null || setup.finishPositions[item.name] === ''
-                  ? null
-                  : Number(setup.finishPositions[item.name]);
+                let currentPos = setup.finishPositions[item.name];
+                currentPos = (currentPos == null || currentPos === '') ? null : Number(currentPos);
+                if (currentPos != null && isNaN(currentPos)) currentPos = null;
 
-                const occupiedBy = {};
-                Object.keys(setup.finishPositions || {}).forEach(function (name) {
-                  const p = setup.finishPositions[name];
+                const taken = {};
+                setup.grid.forEach(function (g) {
+                  let p = setup.finishPositions[g.name];
                   if (p == null || p === '') return;
-                  occupiedBy[Number(p)] = name;
+                  p = Number(p);
+                  if (!isNaN(p)) taken[p] = g.name;
                 });
 
-                const nameSafe = String(item.name).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                // Only positions still free, plus this driver's current one
                 let chips = '';
                 for (let p = 1; p <= setup.grid.length; p++) {
-                  const owner = occupiedBy[p];
+                  const owner = taken[p];
                   const isMine = currentPos === p;
-                  const taken = owner && owner !== item.name;
-                  let style = 'min-width:2.25rem;height:2.25rem;border-radius:10px;font-weight:900;font-size:13px;border:1px solid rgba(255,255,255,.12);';
-                  if (isMine) style += 'background:#dc2626;color:#fff;border-color:#ef4444;';
-                  else if (taken) style += 'background:#1f2937;color:#6b7280;opacity:0.55;';
-                  else style += 'background:#242428;color:#e5e7eb;';
-                  if (taken) {
-                    chips += '<button type="button" disabled style="' + style + 'cursor:not-allowed" title="Заето от ' + String(owner).replace(/"/g, '') + '">' + p + '</button>';
-                  } else {
-                    chips += '<button type="button" style="' + style + 'cursor:pointer" onclick="window.setFinishPosition(' + roundIndex + ', \'' + nameSafe + '\', ' + (isMine ? 'null' : p) + ')">' + p + '</button>';
-                  }
+                  if (owner && !isMine) continue; // HIDE taken positions completely
+
+                  const active = isMine;
+                  const style = active
+                    ? 'min-width:2.4rem;height:2.4rem;border-radius:10px;font-weight:900;font-size:13px;border:1px solid #ef4444;background:#dc2626;color:#fff;cursor:pointer'
+                    : 'min-width:2.4rem;height:2.4rem;border-radius:10px;font-weight:900;font-size:13px;border:1px solid rgba(255,255,255,.14);background:#242428;color:#e5e7eb;cursor:pointer';
+                  chips += '<button type="button" style="' + style + '" onclick="window.setFinishPosition(' + roundIndex + ',' + gridIndex + ',' + p + ')">' + p + '</button>';
+                }
+                if (!chips) {
+                  chips = '<span style="font-size:12px;color:#9ca3af">Няма свободни позиции</span>';
                 }
 
                 return `
@@ -1769,7 +1791,7 @@ function renderLiveRaceScreen(roundIndex) {
                         <i class="fa-solid fa-car" style="color:${getCarColorHex(item.car)}"></i>
                         <div style="min-width:0">
                           <div style="font-weight:800;color:#fff;font-size:14px">${item.name}</div>
-                          <div style="font-size:11px;color:#9ca3af">${item.car}${currentPos ? ' · P' + currentPos : ''}</div>
+                          <div style="font-size:11px;color:#9ca3af">${item.car}${currentPos ? ' · <b style="color:#f87171">P' + currentPos + '</b>' : ' · няма позиция'}</div>
                         </div>
                       </div>
                       ${store.isChampionship ? `<span style="font-size:11px;font-weight:800;color:#d1d5db">Sum ${totalPts}</span>` : ''}
