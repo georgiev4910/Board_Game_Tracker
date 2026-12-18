@@ -27,6 +27,39 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
 
+
+/* Bottom action bars — sticky, never cover form fields */
+#app-container .heat-screen {
+  position: relative !important;
+  padding-bottom: 100px !important;
+  box-sizing: border-box !important;
+}
+#app-container .heat-footer,
+#app-container .absolute.bottom-0 {
+  position: sticky !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  z-index: 30 !important;
+  margin-top: 24px !important;
+  background: rgba(12, 12, 14, 0.96) !important;
+  backdrop-filter: blur(12px) !important;
+  border-top: 1px solid rgba(255,255,255,.1) !important;
+  padding: 12px 16px !important;
+  padding-bottom: max(12px, env(safe-area-inset-bottom, 0px)) !important;
+  display: flex !important;
+  gap: 10px !important;
+  align-items: center !important;
+  box-shadow: 0 -8px 24px rgba(0,0,0,.35);
+}
+#app-container .heat-footer-between { justify-content: space-between !important; }
+#app-container .heat-footer button,
+#app-container .absolute.bottom-0 button {
+  margin-bottom: 0 !important;
+  width: auto !important;
+  flex: 1 1 0 !important;
+}
+
 /* HARD layout — never depend on Tailwind for shell */
 html, body {
   height: 100% !important;
@@ -62,6 +95,7 @@ body {
   overflow-y: auto !important;
   -webkit-overflow-scrolling: touch;
   padding: 16px !important;
+  padding-bottom: max(16px, env(safe-area-inset-bottom, 0px)) !important;
   color: #f3f4f6 !important;
   visibility: visible !important;
   opacity: 1 !important;
@@ -342,7 +376,7 @@ html.bgt-embed main#app-container {
     </header>
 
 
-  <main id="app-container" class="flex-1 w-full overflow-y-auto overscroll-contain p-4 sm:p-5 pb-28"></main>
+  <main id="app-container" class="heat-screen flex-1 w-full overflow-y-auto overscroll-contain p-4 sm:p-5 "></main>
 
   </div><!-- /.app-shell -->
 
@@ -1044,7 +1078,7 @@ html.bgt-embed main#app-container {
     function renderExpansionScreen() {
       const ownedTracksCount = getAvailableTracks().length;
       return `
-        <div class="space-y-6 animate-fade-in pb-20">
+        <div class="heat-screen space-y-6 animate-fade-in">
           <div>
             <h2 class="text-2xl font-bold text-white">${t('ownedExp')}</h2>
             <p class="text-sm text-gray-400">${t('ownedExpDesc')}</p>
@@ -1067,7 +1101,7 @@ html.bgt-embed main#app-container {
             `).join('')}
           </div>
 
-          <div class="absolute bottom-0 left-0 right-0 z-40 bg-darkbg/95 backdrop-blur-md border-t border-gray-800 p-4 flex items-center justify-between z-40">
+          <div class="heat-footer heat-footer-between">
             <div class="text-xs text-gray-400">
               Available Tracks: <span class="text-white font-bold">${ownedTracksCount}</span>
             </div>
@@ -1090,7 +1124,7 @@ html.bgt-embed main#app-container {
       const currentCount = store.participants.length;
 
       return `
-        <div class="space-y-6 animate-fade-in pb-24">
+        <div class="heat-screen space-y-6 animate-fade-in">
           <div class="flex items-center justify-between">
             <div>
               <h2 class="text-2xl font-bold text-white">Participants Setup</h2>
@@ -1146,7 +1180,7 @@ html.bgt-embed main#app-container {
             `).join('')}
           </div>
 
-          <div class="absolute bottom-0 left-0 right-0 z-40 bg-darkbg/95 backdrop-blur-md border-t border-gray-800 p-4 flex items-center space-x-3 z-40">
+          <div class="heat-footer">
             <button onclick="goBackStep()" class="flex-1 bg-surface hover:bg-surfaceContainer text-gray-300 font-semibold py-3 px-4 rounded-xl border border-gray-700 transition">
               Back
             </button>
@@ -1342,7 +1376,7 @@ html.bgt-embed main#app-container {
       const availableTracks = getAvailableTracks();
 
       return `
-        <div class="space-y-6 animate-fade-in pb-24">
+        <div class="heat-screen space-y-6 animate-fade-in">
           <div class="flex items-center justify-between">
             <div>
               <h2 class="text-2xl font-bold text-white">${store.isChampionship ? `Setup: Round ${round + 1}` : 'Race Configuration'}</h2>
@@ -1520,7 +1554,7 @@ html.bgt-embed main#app-container {
             </div>
           </div>
 
-          <div class="absolute bottom-0 left-0 right-0 z-40 bg-darkbg/95 backdrop-blur-md border-t border-gray-800 p-4 flex items-center space-x-3 z-40">
+          <div class="heat-footer">
             <button onclick="goBackStep()" class="flex-1 bg-surface hover:bg-surfaceContainer text-gray-300 font-semibold py-3 px-4 rounded-xl border border-gray-700 transition">
               Back
             </button>
@@ -1550,7 +1584,7 @@ html.bgt-embed main#app-container {
     function renderChampionshipDashboardScreen() {
       const allParticipants = (store.championship[0] && store.championship[0].grid) ? store.championship[0].grid : buildActiveGridItems();
       return `
-        <div class="space-y-6 animate-fade-in pb-20">
+        <div class="heat-screen space-y-6 animate-fade-in">
           <div>
             <h2 class="text-2xl font-bold text-white">Championship Standings</h2>
             <p class="text-sm text-gray-400">Cumulative points across all championship rounds.</p>
@@ -1613,7 +1647,7 @@ html.bgt-embed main#app-container {
       const setup = store.isChampionship ? store.championship[roundIndex] : store.singleRace;
 
       return `
-        <div class="space-y-6 animate-fade-in pb-24">
+        <div class="heat-screen space-y-6 animate-fade-in">
           <div class="flex items-center justify-between">
             <h2 class="text-2xl font-bold text-white">${store.isChampionship ? `Live: Round ${roundIndex + 1}` : 'Live Race Sheet'}</h2>
           </div>
