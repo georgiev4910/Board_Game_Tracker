@@ -1486,44 +1486,48 @@ html.bgt-embed main#app-container {
           <div>
             <h3 class="text-lg font-bold text-white mb-3">Corner Tokens</h3>
             <div class="space-y-3">
-              ${Array.from({length: setup.track ? setup.track.cornerTokens : 0}).map((_, i) => {
+              ${(function(){
+              const n = setup.track ? setup.track.cornerTokens : 0;
+              const tokenColor = function(t) {
+                const s = String(t || '').toLowerCase();
+                if (s.includes('cloud') || s.includes('rain') || s.includes('storm') || s.includes('snow') || s.includes('fog')) return '#38bdf8';
+                if (s.includes('sun') || s.includes('heat')) return '#fbbf24';
+                if (s.includes('night')) return '#a78bfa';
+                return '#94a3b8';
+              };
+              let html = '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px">';
+              for (let i = 0; i < n; i++) {
                 const isChicane = setup.track.chicaneCorners.includes(i + 1);
                 const isPress = setup.pressCorners.includes(i);
-                return `
-                  <div class="bg-surface rounded-2xl border ${isPress ? 'border-orange-500/50 bg-orange-500/5' : 'border-gray-800'} p-4 space-y-3">
-                    <div class="flex items-center justify-between">
-                      <div class="flex items-center space-x-2">
-                        <i class="fa-solid ${isChicane ? 'fa-arrows-split-up-and-left text-red-500' : 'fa-turn-right text-gray-400'}"></i>
-                        <span class="font-bold text-white text-sm">Corner ${i + 1}</span>
-                      </div>
-                      ${isChicane ? '<span class="bg-red-500/20 text-red-400 text-xs px-2 py-0.5 rounded font-bold">CHICANE</span>' : ''}
-                    </div>
-
-                    <div>
-                      <select ${!store.isCustom ? 'disabled' : ''} onchange="setup.corners[${i}] = this.value; renderApp();" class="w-full bg-surfaceContainer border border-gray-700 rounded-xl px-3 py-2 text-white text-sm">
-                        ${APP_DATA.cornerTypes.map(token => `<option value="${token}" ${setup.corners[i] === token ? 'selected' : ''}>${token}</option>`).join('')}
-                      </select>
-                    </div>
-
-                    ${!isChicane && store.usePressCorners ? `
-                      <label class="flex items-center space-x-3 pt-2 border-t border-gray-800/60 cursor-pointer select-none">
-                        <input type="checkbox" ${isPress ? 'checked' : ''} onchange="
-                          if(this.checked) {
-                            if(!setup.pressCorners.includes(${i})) setup.pressCorners.push(${i});
-                          } else {
-                            setup.pressCorners = setup.pressCorners.filter(x => x !== ${i});
-                          }
-                          renderApp();
-                        " class="rounded bg-gray-700 border-gray-600 text-orange-500 focus:ring-0 w-4 h-4">
-                        <div class="flex items-center space-x-2 text-xs font-semibold ${isPress ? 'text-orange-400 font-bold' : 'text-gray-400'}">
-                          <i class="fa-solid fa-camera"></i>
-                          <span>${isPress ? 'PRESS CORNER ACTIVE' : 'Enable Press Corner'}</span>
-                        </div>
-                      </label>
-                    ` : ''}
-                  </div>
-                `;
-              }).join('')}
+                const tok = setup.corners[i] || '';
+                const col = tokenColor(tok);
+                html += '<div style="border-radius:16px;border:1px solid ' + (isPress ? 'rgba(249,115,22,.45)' : (isChicane ? 'rgba(239,68,68,.35)' : 'rgba(255,255,255,.08)')) + ';background:' + (isPress ? 'rgba(249,115,22,.08)' : '#17171a') + ';padding:14px;display:flex;flex-direction:column;gap:10px">';
+                html += '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px">';
+                html += '<div style="display:flex;align-items:center;gap:8px"><span style="width:28px;height:28px;border-radius:10px;background:rgba(255,255,255,.06);display:grid;place-items:center;font-weight:900;font-size:12px;color:#fff">' + (i+1) + '</span>';
+                html += '<span style="font-weight:800;color:#fff;font-size:13px">Corner</span></div>';
+                if (isChicane) html += '<span style="font-size:10px;font-weight:800;color:#f87171;background:rgba(239,68,68,.15);padding:3px 8px;border-radius:999px">CHICANE</span>';
+                if (isPress) html += '<span style="font-size:10px;font-weight:800;color:#fb923c;background:rgba(249,115,22,.15);padding:3px 8px;border-radius:999px">PRESS</span>';
+                html += '</div>';
+                html += '<div style="height:4px;border-radius:99px;background:' + col + ';opacity:.85"></div>';
+                if (store.isCustom) {
+                  html += '<select onchange="setup.corners[' + i + ']=this.value;renderApp();" style="width:100%;background:#242428;color:#f3f4f6;border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:10px 12px;font-size:13px;font-weight:700">';
+                  APP_DATA.cornerTypes.forEach(function(token) {
+                    html += '<option value="' + token + '"' + (tok === token ? ' selected' : '') + '>' + token + '</option>';
+                  });
+                  html += '</select>';
+                } else {
+                  html += '<div style="font-weight:800;font-size:14px;color:#fff;letter-spacing:-0.01em">' + (tok || '—') + '</div>';
+                }
+                if (!isChicane && store.usePressCorners) {
+                  html += '<label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:12px;font-weight:700;color:' + (isPress ? '#fb923c' : '#94a3b8') + '">';
+                  html += '<input type="checkbox"' + (isPress ? ' checked' : '') + ' onchange="if(this.checked){if(!setup.pressCorners.includes(' + i + '))setup.pressCorners.push(' + i + ')}else{setup.pressCorners=setup.pressCorners.filter(function(x){return x!==' + i + '})}renderApp();" style="width:16px;height:16px;accent-color:#f97316">';
+                  html += '📷 Press</label>';
+                }
+                html += '</div>';
+              }
+              html += '</div>';
+              return html;
+            })()}
             </div>
           </div>
 
@@ -1672,18 +1676,18 @@ html.bgt-embed main#app-container {
           <div class="bg-surface rounded-2xl border border-gray-800 p-5 space-y-3">
             <h3 class="font-bold text-white text-base">Race Track Token Log</h3>
             <div class="space-y-2 border-t border-gray-800 pt-3">
-              ${setup.corners.map((token, i) => {
+              ${(function(){
+              let html = '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px">';
+              setup.corners.forEach(function(token, i) {
                 const isPress = setup.pressCorners.includes(i);
-                return `
-                  <div class="flex items-center justify-between py-1.5 border-b border-gray-800/50 last:border-0">
-                    <div class="flex items-center space-x-2">
-                      <i class="fa-solid ${isPress ? 'fa-camera text-orange-500' : 'fa-turn-right text-gray-400'} text-sm"></i>
-                      <span class="text-sm font-medium text-gray-200">Corner ${i + 1}: <strong class="text-white">${token}</strong></span>
-                    </div>
-                    ${isPress ? '<span class="text-[10px] font-bold text-orange-400 bg-orange-500/10 px-2 py-0.5 rounded border border-orange-500/20">PRESS CORNER</span>' : ''}
-                  </div>
-                `;
-              }).join('')}
+                html += '<div style="border-radius:14px;padding:12px;background:#17171a;border:1px solid ' + (isPress ? 'rgba(249,115,22,.4)' : 'rgba(255,255,255,.08)') + '">';
+                html += '<div style="font-size:11px;font-weight:800;color:#94a3b8;margin-bottom:4px">Corner ' + (i+1) + (isPress ? ' · PRESS' : '') + '</div>';
+                html += '<div style="font-weight:900;color:#fff;font-size:14px">' + (token || '—') + '</div>';
+                html += '</div>';
+              });
+              html += '</div>';
+              return html;
+            })()}
             </div>
           </div>
 
@@ -1692,36 +1696,52 @@ html.bgt-embed main#app-container {
             <div class="space-y-3 border-t border-gray-800 pt-3">
               ${setup.grid.map(item => {
                 const totalPts = getCumulativePoints(item.name, roundIndex + 1);
-                const currentPos = setup.finishPositions[item.name];
-                
-                const occupied = [];
-                Object.entries(setup.finishPositions).forEach(([name, p]) => {
-                  if (name !== item.name && p != null) occupied.push(p);
+                const currentPos = setup.finishPositions[item.name] == null || setup.finishPositions[item.name] === ''
+                  ? null
+                  : Number(setup.finishPositions[item.name]);
+
+                const occupied = new Set();
+                Object.keys(setup.finishPositions || {}).forEach(function (name) {
+                  if (name === item.name) return;
+                  const p = setup.finishPositions[name];
+                  if (p == null || p === '') return;
+                  occupied.add(Number(p));
                 });
 
-                const availableOptions = [null];
+                let opts = '<option value="">—</option>';
                 for (let p = 1; p <= setup.grid.length; p++) {
-                  if (!occupied.includes(p)) availableOptions.push(p);
+                  const taken = occupied.has(p);
+                  const sel = currentPos === p ? ' selected' : '';
+                  const dis = (taken && currentPos !== p) ? ' disabled' : '';
+                  const label = taken && currentPos !== p ? ('Pos ' + p + ' ✓') : ('Pos ' + p);
+                  opts += '<option value="' + p + '"' + sel + dis + '>' + label + '</option>';
                 }
 
                 return `
-                  <div class="flex items-center justify-between py-2 border-b border-gray-800/60 last:border-0">
-                    <div class="flex items-center space-x-3">
-                      <i class="fa-solid fa-car" style="color: ${getCarColorHex(item.car)}"></i>
-                      <div>
-                        <span class="font-bold text-white text-sm">${item.name}</span>
-                        <span class="text-xs text-gray-400 ml-1">(${item.car})</span>
+                  <div class="flex items-center justify-between py-2.5 border-b border-gray-800/60 last:border-0 gap-3">
+                    <div class="flex items-center space-x-3 min-w-0">
+                      <i class="fa-solid fa-car flex-shrink-0" style="color: ${getCarColorHex(item.car)}"></i>
+                      <div class="min-w-0">
+                        <span class="font-bold text-white text-sm block truncate">${item.name}</span>
+                        <span class="text-xs text-gray-400">${item.car}</span>
                       </div>
                     </div>
-                    <div class="flex items-center space-x-3">
+                    <div class="flex items-center space-x-2 flex-shrink-0">
                       <select onchange="
-                        const val = this.value === '' ? null : parseInt(this.value);
+                        const val = this.value === '' ? null : parseInt(this.value, 10);
+                        if (val != null) {
+                          Object.keys(setup.finishPositions || {}).forEach(function(n) {
+                            if (n !== '${item.name}' && Number(setup.finishPositions[n]) === val) {
+                              setup.finishPositions[n] = null;
+                            }
+                          });
+                        }
                         setup.finishPositions['${item.name}'] = val;
                         renderApp();
-                      " class="bg-surfaceContainer border border-gray-700 rounded-xl px-3 py-1.5 text-white text-sm font-semibold">
-                        ${availableOptions.map(p => `<option value="${p !== null ? p : ''}" ${currentPos === p ? 'selected' : ''}>${p !== null ? 'Pos ' + p : '-'}</option>`).join('')}
+                      " class="bg-surfaceContainer border border-gray-700 rounded-xl px-3 py-2 text-white text-sm font-semibold min-w-[7rem]">
+                        ${opts}
                       </select>
-                      ${store.isChampionship ? `<span class="text-xs font-bold text-gray-300 w-16 text-right">Sum: ${totalPts} pts</span>` : ''}
+                      ${store.isChampionship ? `<span class="text-xs font-bold text-gray-300 w-16 text-right">Sum: ${totalPts}</span>` : ''}
                     </div>
                   </div>
                 `;
