@@ -1495,7 +1495,7 @@ html.bgt-embed main#app-container {
                 if (s.includes('night')) return '#a78bfa';
                 return '#94a3b8';
               };
-              let html = '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px">';
+              let html = '<div style="display:flex;flex-direction:column;gap:10px;width:100%">';
               for (let i = 0; i < n; i++) {
                 const isChicane = setup.track.chicaneCorners.includes(i + 1);
                 const isPress = setup.pressCorners.includes(i);
@@ -1677,7 +1677,7 @@ html.bgt-embed main#app-container {
             <h3 class="font-bold text-white text-base">Race Track Token Log</h3>
             <div class="space-y-2 border-t border-gray-800 pt-3">
               ${(function(){
-              let html = '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px">';
+              let html = '<div style="display:flex;flex-direction:column;gap:8px;width:100%">';
               setup.corners.forEach(function(token, i) {
                 const isPress = setup.pressCorners.includes(i);
                 html += '<div style="border-radius:14px;padding:12px;background:#17171a;border:1px solid ' + (isPress ? 'rgba(249,115,22,.4)' : 'rgba(255,255,255,.08)') + '">';
