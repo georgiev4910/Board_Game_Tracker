@@ -148,19 +148,28 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 html.bgt-embed .bgt-suite-bar,
 html.bgt-embed .bgt-comp-topbar,
 html.bgt-embed .top-header,
-html.bgt-embed header.sticky,
-html.bgt-embed header.fixed,
-html.bgt-embed body > header,
+html.bgt-embed header.sticky:not(#bgt-top),
+html.bgt-embed header.fixed:not(#bgt-top),
+html.bgt-embed body > header:not(#bgt-top),
 html.bgt-embed .app-header,
 html.bgt-embed #top-bar,
 html.bgt-embed .navbar,
 .bgt-embed .bgt-suite-bar,
 .bgt-embed .bgt-comp-topbar,
 .bgt-embed .top-header,
-.bgt-embed body > header,
+.bgt-embed body > header:not(#bgt-top),
 .bgt-embed .app-header {
   display: none !important;
 }
+/* Heat/content area must stay visible in embed */
+html.bgt-embed main,
+html.bgt-embed #app-container {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  color: #f3f4f6;
+}
+
 html.bgt-embed body {
   padding-top: 0 !important;
 }
