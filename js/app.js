@@ -1939,15 +1939,21 @@
     });
     const games = Object.keys(map).sort(function (a, b) { return map[b].plays - map[a].plays; });
     if (!games.length) return '<div class="empty">Няма играни игри</div>';
+    const viewer = BGT.getMyLinkedPlayer() || '';
     return games.map(function (g) {
       const row = map[g];
-      const winBits = players.map(function (p) {
-        return BGT.esc(p) + ': <strong>' + (row.wins[p] || 0) + '</strong>';
-      }).join(' · ');
-      const gSafe = String(g).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+      const vals = players.map(function (p) { return row.wins[p] || 0; });
+      const max = Math.max.apply(null, vals.concat([0]));
+      const chips = players.map(function (p) {
+        const v = row.wins[p] || 0;
+        let cls = 'hd-chip';
+        if (max > 0 && v === max) cls += ' lead';
+        if (viewer && p === viewer) cls += ' me';
+        return '<span class="' + cls + '"><span class="hd-chip-name">' + BGT.esc(p) + '</span><span class="hd-chip-n">' + v + '</span></span>';
+      }).join('');
       return '<div class="home-detail-row">' +
-        '<div><div class="t">' + BGT.esc(g) + '</div><div class="s">' + winBits + '</div></div>' +
-        '<div class="n">' + row.plays + '×</div></div>';
+        '<div class="hd-main"><div class="hd-title">' + BGT.esc(g) + '</div><div class="hd-chips">' + chips + '</div></div>' +
+        '<div class="hd-meta">' + row.plays + '×</div></div>';
     }).join('');
   };
 
@@ -1970,19 +1976,35 @@
     const filtered = filterGame ? logs.filter(function (l) { return l.game === filterGame; }) : logs;
     if (!filtered.length) html += '<div class="empty">Няма партии</div>';
     else {
+      const viewer = BGT.getMyLinkedPlayer() || '';
       html += filtered.map(function (l) {
-        let sub = BGT.formatDate(l.date) + ' · ' + (l.type === 'coop' ? 'Co-op' : 'PvP');
+        const date = BGT.formatDate(l.date);
+        let typeLabel = l.type === 'coop' ? 'Co-op' : 'PvP';
+        let resultHtml = '';
+        let iWon = false;
         if (l.type === 'coop') {
-          sub += ' · ' + (l.coopResult === 'win' ? 'Успех' : 'Неуспех');
-          sub += ' · ' + (l.participants || []).join(', ');
+          const ok = l.coopResult === 'win';
+          iWon = ok && viewer && (l.participants || []).indexOf(viewer) !== -1;
+          resultHtml = '<span class="hd-result ' + (ok ? 'win' : 'lose') + '">' + (ok ? 'Успех' : 'Неуспех') + '</span>';
+          resultHtml += '<span class="hd-scores">' + BGT.esc((l.participants || []).join(', ')) + '</span>';
         } else {
-          const sc = Object.entries(l.scores || {}).map(function (e) { return e[0] + ' ' + e[1]; }).join(', ');
-          sub += ' · ' + sc;
+          const winners = BGT.getPvpWinners(l);
+          iWon = viewer && winners.indexOf(viewer) !== -1;
+          const entries = Object.entries(l.scores || {}).sort(function (a, b) { return (b[1] || 0) - (a[1] || 0); });
+          resultHtml = entries.map(function (e) {
+            const isW = winners.indexOf(e[0]) !== -1;
+            return '<span class="hd-score' + (isW ? ' winner' : '') + (viewer && e[0] === viewer ? ' me' : '') + '">' +
+              (isW ? '🏆 ' : '') + BGT.esc(e[0]) + ' <b>' + e[1] + '</b></span>';
+          }).join('');
         }
-        const id = BGT.esc(l.id || '');
-        return '<button type="button" class="home-detail-row" style="width:100%;background:transparent;border:none;border-bottom:1px solid var(--border);cursor:pointer;text-align:left" onclick="BGT.closeHomeDetail();BGT.openLogSheet(\'' + id + '\')">' +
-          '<div><div class="t">' + BGT.esc(l.game || '—') + '</div><div class="s">' + BGT.esc(sub) + '</div></div>' +
-          '<div class="n">→</div></button>';
+        const id = String(l.id || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        return '<button type="button" class="home-detail-row' + (iWon ? ' is-win' : '') + '" onclick="BGT.closeHomeDetail();BGT.openLogSheet(\'' + id + '\')">' +
+          '<div class="hd-main">' +
+            '<div class="hd-title">' + BGT.esc(l.game || '—') + '</div>' +
+            '<div class="hd-sub"><span class="hd-date">' + BGT.esc(date) + '</span><span class="hd-type">' + typeLabel + '</span></div>' +
+            '<div class="hd-scores-row">' + resultHtml + '</div>' +
+          '</div>' +
+          '<div class="hd-meta">›</div></button>';
       }).join('');
     }
     return html;
