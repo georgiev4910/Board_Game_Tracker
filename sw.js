@@ -1,4 +1,4 @@
-const CACHE = 'bg-tracker-v4-0-10';
+const CACHE = 'bg-tracker-v4-0-11';
 self.addEventListener('install', (e) => { self.skipWaiting(); });
 self.addEventListener('activate', (e) => {
   e.waitUntil(
