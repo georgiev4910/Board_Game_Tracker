@@ -2723,6 +2723,18 @@
   });
 
 document.addEventListener('DOMContentLoaded', function () {
+    /* Number inputs: select all on focus so 0 is replaced, not prefixed (70 / 07) */
+    if (document.documentElement.getAttribute('data-bgt-numselect') !== '1') {
+      document.documentElement.setAttribute('data-bgt-numselect', '1');
+      document.addEventListener('focusin', function (e) {
+        var t = e.target;
+        if (!t || t.tagName !== 'INPUT' || t.readOnly || t.disabled) return;
+        var type = (t.getAttribute('type') || '').toLowerCase();
+        var mode = (t.getAttribute('inputmode') || '').toLowerCase();
+        if (type !== 'number' && mode !== 'numeric' && mode !== 'decimal') return;
+        setTimeout(function () { try { t.select(); } catch (err) {} }, 0);
+      }, true);
+    }
     if (typeof BGT.applyChromeTheme === 'function') BGT.applyChromeTheme();
     if (typeof BGT.applyAppIconChoice === 'function') BGT.applyAppIconChoice();
     else document.documentElement.setAttribute('data-theme', BGT.state.theme === 'light' ? 'light' : 'dark');

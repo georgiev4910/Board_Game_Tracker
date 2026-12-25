@@ -90,8 +90,34 @@
       tone: 'lake',
       accent: '#3b82a0',
       path: './companions/cascadia/index.html',
-      games: ['Cascadia', 'Cascadia Landmarks'],
+      games: ['Cascadia', 'Cascadia Landmarks', 'Каскадия'],
       icon: './icons/game-cascadia.jpg',
+      actions: [
+        { id: 'score', label: 'Точки', msg: 'openScore' }
+      ]
+    },
+    {
+      id: 'duel',
+      name: '7 Wonders Duel',
+      short: 'Score · Duel',
+      tone: 'gold',
+      accent: '#c9a227',
+      path: './companions/duel/index.html',
+      games: ['7 Wonder Duel', '7 Wonders Duel'],
+      icon: './icons/game-duel.jpg',
+      actions: [
+        { id: 'score', label: 'Точки', msg: 'openScore' }
+      ]
+    },
+    {
+      id: 'beerbread',
+      name: 'Хляб и Бира',
+      short: 'Beer & Bread',
+      tone: 'amber',
+      accent: '#b45309',
+      path: './companions/beerbread/index.html',
+      games: ['Хляб и Бира', 'Beer & Bread', 'Beer and Bread'],
+      icon: './icons/game-beerbread.jpg',
       actions: [
         { id: 'score', label: 'Точки', msg: 'openScore' }
       ]

@@ -220,11 +220,28 @@
     }
   }
 
+  /** Select-all on number fields so typing replaces 0 → 7 (not 70/07). Works for dynamic inputs too. */
+  function wireNumberSelectAll() {
+    if (document.documentElement.getAttribute('data-bgt-numselect') === '1') return;
+    document.documentElement.setAttribute('data-bgt-numselect', '1');
+    document.addEventListener('focusin', function (e) {
+      var t = e.target;
+      if (!t || t.tagName !== 'INPUT' || t.readOnly || t.disabled) return;
+      var type = (t.getAttribute('type') || '').toLowerCase();
+      var mode = (t.getAttribute('inputmode') || '').toLowerCase();
+      if (type !== 'number' && mode !== 'numeric' && mode !== 'decimal') return;
+      setTimeout(function () {
+        try { t.select(); } catch (err) {}
+      }, 0);
+    }, true);
+  }
+
   function boot() {
     try {
       document.documentElement.classList.add(IS_EMBED ? 'bgt-embed' : 'bgt-standalone');
       document.body.classList.add(IS_EMBED ? 'bgt-embed' : 'bgt-standalone');
     } catch (e) {}
+    wireNumberSelectAll();
     mountTop();
     // re-hide foreign headers after app paints
     setTimeout(function () {

@@ -37,7 +37,7 @@ BGT.INITIAL_GAMES = {
 BGT.GAME_PLAYERS = {
   'Everdell': [1, 4], 'Heat': [1, 6], '7 Wonder Duel': [2, 2],
   'Ticket to ride': [2, 5], 'Patchwork': [2, 2], 'Sky team': [2, 2],
-  'Spirit Island': [1, 4], 'Хляб и Бира': [2, 4], 'Aqualin': [2, 2],
+  'Spirit Island': [1, 4], 'Хляб и Бира': [2, 2], 'Aqualin': [2, 2],
   'Каскадия': [1, 4], 'Такеноко': [2, 4], 'Домино': [2, 4],
   'Порт Роял': [2, 5], 'Мандала': [2, 2], 'Splendor': [2, 4],
   'Каркасон': [2, 5], 'Castles of Burgundy': [2, 4], 'Имхотеп - двубоят': [2, 2]

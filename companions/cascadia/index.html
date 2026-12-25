@@ -352,6 +352,33 @@
       const pi = Number(inp.getAttribute('data-pi'));
       const kind = inp.getAttribute('data-kind');
       const key = inp.getAttribute('data-key');
+
+      // Number fields: select all on focus → typing replaces 0 with 7 (not 70 / 07)
+      if (kind !== 'name') {
+        inp.addEventListener('focus', function () {
+          var el = this;
+          setTimeout(function () {
+            try { el.select(); } catch (e) {}
+          }, 0);
+        });
+        inp.addEventListener('mouseup', function (e) {
+          // keep selection after focus on desktop browsers
+          e.preventDefault();
+        });
+        inp.addEventListener('blur', function () {
+          if (this.value === '' || this.value === null) {
+            this.value = '0';
+            var p = state.players[pi];
+            if (!p) return;
+            if (kind === 'wild') p.wildlife[key] = 0;
+            else if (kind === 'corr') p.corridors[key] = 0;
+            else if (kind === 'nature') p.nature = 0;
+            else if (kind === 'landmarks') p.landmarks = 0;
+            updateTotals();
+          }
+        });
+      }
+
       inp.addEventListener('input', function () {
         const p = state.players[pi];
         if (!p) return;

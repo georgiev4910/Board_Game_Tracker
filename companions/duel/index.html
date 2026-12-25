@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="bg" class="dark" data-accent="duel" data-game="7 Wonder Duel">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>7 Wonders Duel · Score</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../chrome.css">
+  <link rel="stylesheet" href="../suite.css">
+  <style>
+    :root { --accent: #c9a227; --accent-soft: rgba(201,162,39,.18); }
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background:
+        radial-gradient(900px 480px at 10% -10%, rgba(201,162,39,.2), transparent 55%),
+        radial-gradient(700px 400px at 100% 0%, rgba(14,90,120,.18), transparent 50%),
+        #0c1018 !important;
+      color: #f3e9d2; margin: 0;
+      padding-left: max(0px, env(safe-area-inset-left));
+      padding-right: max(0px, env(safe-area-inset-right));
+      padding-bottom: max(12px, env(safe-area-inset-bottom));
+    }
+    .glass {
+      background: linear-gradient(145deg, rgba(40,32,18,.82), rgba(20,24,32,.9));
+      border: 1px solid rgba(201,162,39,.2);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    }
+    .chip {
+      border: 1px solid rgba(201,162,39,.28); background: rgba(30,28,20,.75);
+      color: #e8d9b0; border-radius: 999px; padding: .4rem .85rem;
+      font-size: .8rem; font-weight: 600;
+    }
+    .chip.on {
+      background: linear-gradient(135deg, #c9a227, #8b6914);
+      border-color: transparent; color: #fff;
+      box-shadow: 0 6px 18px rgba(201,162,39,.3);
+    }
+    .num {
+      width: 100%; background: rgba(12,16,24,.7); border: 1px solid rgba(201,162,39,.25);
+      border-radius: .75rem; color: #fff; font-weight: 700; text-align: center;
+      padding: .5rem .35rem; font-size: .95rem;
+    }
+    .num:focus { outline: none; border-color: #e4c15a; box-shadow: 0 0 0 3px rgba(201,162,39,.25); }
+    .section-label {
+      font-size: .68rem; letter-spacing: .08em; text-transform: uppercase;
+      color: #b8a070; font-weight: 700; margin-bottom: .45rem;
+    }
+    .total-pill {
+      background: linear-gradient(135deg, #c9a227, #8b6914);
+      box-shadow: 0 10px 28px rgba(201,162,39,.28);
+    }
+    .mil-zone {
+      flex: 1; text-align: center; padding: .45rem .2rem; border-radius: .6rem;
+      border: 1px solid rgba(201,162,39,.2); font-size: .72rem; font-weight: 700; color: #a89060;
+    }
+    .mil-zone.on { background: rgba(201,162,39,.28); color: #fff; border-color: rgba(201,162,39,.5); }
+    .win-type { font-size: .75rem; }
+  </style>
+</head>
+<body class="min-h-screen">
+  <div class="max-w-lg mx-auto px-3 pt-2 pb-8">
+    <div class="h-2"></div>
+    <div class="glass rounded-2xl p-4 mb-3 flex items-center gap-3">
+      <img src="../../icons/game-duel.jpg" alt="" class="w-14 h-14 rounded-xl object-cover shadow-lg ring-1 ring-white/10" onerror="this.style.display='none'">
+      <div class="min-w-0 flex-1">
+        <div class="text-[10px] uppercase tracking-[0.14em] text-amber-200/70 font-bold">Score companion</div>
+        <h1 class="text-xl font-extrabold text-white leading-tight">7 Wonders Duel</h1>
+        <p class="text-xs text-stone-400 truncate">Краен резултат · 2 играчи</p>
+      </div>
+      <div id="grand-total" class="total-pill text-white font-extrabold text-lg px-3 py-2 rounded-xl min-w-[3.5rem] text-center">0</div>
+    </div>
+
+    <!-- Victory type -->
+    <div class="glass rounded-2xl p-4 mb-3">
+      <div class="section-label">Тип победа</div>
+      <div class="flex flex-wrap gap-2" id="win-type">
+        <button type="button" class="chip on" data-w="civilian">Гражданска (точки)</button>
+        <button type="button" class="chip" data-w="military">Военна</button>
+        <button type="button" class="chip" data-w="science">Научна</button>
+      </div>
+      <p class="text-[11px] text-stone-500 mt-2 leading-snug" id="win-help">
+        Военна / научна = незабавна победа без точкуване. Гражданска = сбор по категории.
+      </p>
+    </div>
+
+    <div id="score-root" class="mb-3"></div>
+
+    <div class="glass rounded-2xl p-4 mb-3" id="results">
+      <div class="section-label">Резултат</div>
+      <div id="standings" class="space-y-2"></div>
+      <div id="winner-box" class="rounded-xl p-3 mt-3 text-center hidden" style="background:linear-gradient(135deg,rgba(201,162,39,.3),rgba(14,90,120,.25));border:1px solid rgba(201,162,39,.35)">
+        <div class="text-[10px] uppercase tracking-widest text-amber-200/80 font-bold">Победител</div>
+        <div class="text-lg font-extrabold text-white" id="winner-name">—</div>
+        <div class="text-xs text-stone-300 mt-0.5" id="winner-note"></div>
+      </div>
+    </div>
+
+    <div class="flex gap-2">
+      <button type="button" id="btn-reset" class="chip flex-1 justify-center text-center py-2.5">Нулирай</button>
+      <button type="button" id="btn-log" class="chip on flex-1 justify-center text-center py-2.5">Запиши в тракер</button>
+    </div>
+  </div>
+
+  <script src="../chrome.js"></script>
+  <script>
+(function () {
+  var CATS = [
+    { id: 'blue', label: 'Сини', hint: 'Civilian VP' },
+    { id: 'green', label: 'Зелени', hint: 'Science VP на картите' },
+    { id: 'yellow', label: 'Жълти', hint: 'Commercial VP' },
+    { id: 'purple', label: 'Лилави', hint: 'Guilds' },
+    { id: 'wonders', label: 'Чудеса', hint: 'Wonder stages' },
+    { id: 'progress', label: 'Progress', hint: 'Philosophy, Math…' }
+  ];
+  // Military zones from center toward a player: 0, 2, 5, 10 (and supremacy)
+  var MIL = [
+    { id: '0', label: '0', pts: 0 },
+    { id: '2', label: '2', pts: 2 },
+    { id: '5', label: '5', pts: 5 },
+    { id: '10', label: '10', pts: 10 },
+    { id: 'sup', label: '⚔', pts: null }
+  ];
+
+  var state = {
+    winType: 'civilian',
+    milOwner: 0, // who gets military points
+    milZone: '0',
+    players: [
+      emptyP('Играч 1'),
+      emptyP('Играч 2')
+    ]
+  };
+
+  function emptyP(name) {
+    return {
+      name: name,
+      blue: 0, green: 0, yellow: 0, purple: 0, wonders: 0, progress: 0,
+      coins: 0
+    };
+  }
+
+  function treasury(p) { return Math.floor((Number(p.coins) || 0) / 3); }
+
+  function militaryPts(pi) {
+    if (state.winType !== 'civilian') return 0;
+    if (state.milZone === 'sup') return 0;
+    if (state.milOwner !== pi) return 0;
+    var z = MIL.find(function (m) { return m.id === state.milZone; });
+    return z ? z.pts : 0;
+  }
+
+  function totalOf(pi) {
+    if (state.winType !== 'civilian') return 0;
+    var p = state.players[pi];
+    return (Number(p.blue)||0) + (Number(p.green)||0) + (Number(p.yellow)||0) +
+      (Number(p.purple)||0) + (Number(p.wonders)||0) + (Number(p.progress)||0) +
+      treasury(p) + militaryPts(pi);
+  }
+
+  function clamp(v) {
+    var n = parseInt(v, 10);
+    return isNaN(n) || n < 0 ? 0 : n;
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' })[c];
+    });
+  }
+
+  function bindNums(root) {
+    root.querySelectorAll('[data-pi]').forEach(function (inp) {
+      var pi = Number(inp.getAttribute('data-pi'));
+      var kind = inp.getAttribute('data-kind');
+      var key = inp.getAttribute('data-key');
+      if (kind !== 'name') {
+        inp.addEventListener('focus', function () {
+          var el = this;
+          setTimeout(function () { try { el.select(); } catch (e) {} }, 0);
+        });
+        inp.addEventListener('mouseup', function (e) { e.preventDefault(); });
+        inp.addEventListener('blur', function () {
+          if (this.value === '' || this.value === null) {
+            this.value = '0';
+            if (kind === 'cat') state.players[pi][key] = 0;
+            else if (kind === 'coins') state.players[pi].coins = 0;
+            update();
+          }
+        });
+      }
+      inp.addEventListener('input', function () {
+        var p = state.players[pi];
+        if (kind === 'name') p.name = inp.value.trim() || p.name;
+        else if (kind === 'cat') p[key] = clamp(inp.value);
+        else if (kind === 'coins') p.coins = clamp(inp.value);
+        update();
+      });
+    });
+  }
+
+  function render() {
+    var root = document.getElementById('score-root');
+    var civilian = state.winType === 'civilian';
+
+    if (!civilian) {
+      root.innerHTML = '<div class="glass rounded-2xl p-4 text-center">' +
+        '<p class="text-sm text-stone-300 mb-3">' +
+        (state.winType === 'military'
+          ? 'Военна победа — Conflict pawn е достигнал столицата на противника.'
+          : 'Научна победа — 6 различни научни символа.') +
+        '</p>' +
+        '<div class="grid grid-cols-2 gap-2">' +
+        [0,1].map(function (pi) {
+          return '<button type="button" class="chip' + (state.milOwner === pi && state.winType === 'military' ? ' on' : '') +
+            (state.winType === 'science' && state.milOwner === pi ? ' on' : '') +
+            ' win-pick py-3" data-winner="' + pi + '">' + esc(state.players[pi].name) + ' печели</button>';
+        }).join('') +
+        '</div></div>';
+      root.querySelectorAll('.win-pick').forEach(function (b) {
+        b.addEventListener('click', function () {
+          state.milOwner = Number(b.getAttribute('data-winner'));
+          update();
+        });
+      });
+      updateStandingsOnly();
+      return;
+    }
+
+    var p0 = state.players[0], p1 = state.players[1];
+    function head(pi, p) {
+      return '<div class="min-w-0">' +
+        '<input type="text" class="num text-left px-2 mb-1" style="text-align:left;font-size:.85rem" maxlength="16" data-pi="' + pi + '" data-kind="name" value="' + esc(p.name) + '">' +
+        '<div class="total-pill text-white font-extrabold text-sm px-2 py-1.5 rounded-lg text-center" data-total-pi="' + pi + '">' + totalOf(pi) + '</div></div>';
+    }
+
+    var milRow = '<div class="section-label mt-2">Военна пътека (кой получава точките)</div>' +
+      '<div class="flex gap-1 mb-2" id="mil-owner">' +
+      '<button type="button" class="chip flex-1 text-center' + (state.milOwner===0?' on':'') + '" data-mo="0">' + esc(p0.name) + '</button>' +
+      '<button type="button" class="chip flex-1 text-center' + (state.milOwner===1?' on':'') + '" data-mo="1">' + esc(p1.name) + '</button>' +
+      '</div>' +
+      '<div class="flex gap-1 mb-3" id="mil-zones">' +
+      MIL.map(function (m) {
+        return '<button type="button" class="mil-zone' + (state.milZone===m.id?' on':'') + '" data-mz="' + m.id + '">' + m.label + '</button>';
+      }).join('') +
+      '</div>' +
+      '<p class="text-[11px] text-stone-500 mb-3">⚔ = военна победа (избери тип „Военна“ горе). Само лидерът получава 2 / 5 / 10.</p>';
+
+    var rows = CATS.map(function (c) {
+      return '<div class="grid grid-cols-[1fr_auto_1fr] gap-1.5 items-center mb-1.5">' +
+        '<input type="number" min="0" max="99" class="num" data-pi="0" data-kind="cat" data-key="' + c.id + '" value="' + (p0[c.id]||0) + '" inputmode="numeric">' +
+        '<span class="text-[11px] font-bold text-stone-400 w-16 text-center leading-tight">' + c.label + '</span>' +
+        '<input type="number" min="0" max="99" class="num" data-pi="1" data-kind="cat" data-key="' + c.id + '" value="' + (p1[c.id]||0) + '" inputmode="numeric">' +
+        '</div>';
+    }).join('');
+
+    var coins = '<div class="section-label mt-2">Монети → точки (÷3)</div>' +
+      '<div class="grid grid-cols-[1fr_auto_1fr] gap-1.5 items-center mb-1">' +
+      '<input type="number" min="0" max="99" class="num" data-pi="0" data-kind="coins" value="' + (p0.coins||0) + '" inputmode="numeric">' +
+      '<span class="text-[11px] text-stone-500 w-16 text-center">монети</span>' +
+      '<input type="number" min="0" max="99" class="num" data-pi="1" data-kind="coins" value="' + (p1.coins||0) + '" inputmode="numeric">' +
+      '</div>' +
+      '<div class="grid grid-cols-[1fr_auto_1fr] gap-1.5 text-center text-xs text-amber-200/80 mb-2">' +
+      '<span data-treas="0">= ' + treasury(p0) + ' т.</span><span></span><span data-treas="1">= ' + treasury(p1) + ' т.</span></div>';
+
+    root.innerHTML = '<div class="glass rounded-2xl p-3">' +
+      '<div class="grid grid-cols-[1fr_auto_1fr] gap-1.5 items-start mb-3">' +
+      head(0, p0) + '<div class="text-[10px] text-stone-500 pt-3 font-bold">vs</div>' + head(1, p1) +
+      '</div>' + milRow +
+      '<div class="section-label">Категории VP</div>' + rows + coins +
+      '</div>';
+
+    bindNums(root);
+    root.querySelectorAll('[data-mo]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        state.milOwner = Number(b.getAttribute('data-mo'));
+        render();
+      });
+    });
+    root.querySelectorAll('[data-mz]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        state.milZone = b.getAttribute('data-mz');
+        if (state.milZone === 'sup') {
+          state.winType = 'military';
+          document.querySelectorAll('#win-type .chip').forEach(function (c) {
+            c.classList.toggle('on', c.getAttribute('data-w') === 'military');
+          });
+        }
+        render();
+      });
+    });
+    update();
+  }
+
+  function update() {
+    var root = document.getElementById('score-root');
+    [0,1].forEach(function (pi) {
+      var t = root.querySelector('[data-total-pi="' + pi + '"]');
+      if (t) t.textContent = totalOf(pi);
+      var tr = root.querySelector('[data-treas="' + pi + '"]');
+      if (tr) tr.textContent = '= ' + treasury(state.players[pi]) + ' т.';
+    });
+    var all = totalOf(0) + totalOf(1);
+    document.getElementById('grand-total').textContent =
+      state.winType === 'civilian' ? all : '—';
+    updateStandingsOnly();
+  }
+
+  function updateStandingsOnly() {
+    var box = document.getElementById('standings');
+    var win = document.getElementById('winner-box');
+    if (state.winType === 'military' || state.winType === 'science') {
+      var w = state.players[state.milOwner];
+      box.innerHTML = '<div class="text-sm text-stone-300 text-center py-2">' +
+        (state.winType === 'military' ? '⚔ Военна победа' : '🔬 Научна победа') + '</div>';
+      win.classList.remove('hidden');
+      document.getElementById('winner-name').textContent = w.name;
+      document.getElementById('winner-note').textContent =
+        state.winType === 'military' ? 'Conflict pawn в столицата' : '6 различни научни символа';
+      return;
+    }
+    var a = totalOf(0), b = totalOf(1);
+    var ranked = [
+      { n: state.players[0].name, t: a, blue: state.players[0].blue },
+      { n: state.players[1].name, t: b, blue: state.players[1].blue }
+    ].sort(function (x, y) {
+      if (y.t !== x.t) return y.t - x.t;
+      return (y.blue || 0) - (x.blue || 0);
+    });
+    box.innerHTML = ranked.map(function (r, i) {
+      return '<div class="flex justify-between items-center rounded-xl px-3 py-2 ' +
+        (i === 0 ? 'bg-amber-500/15 border border-amber-500/30' : 'bg-black/20') + '">' +
+        '<span class="font-bold text-white">' + (i + 1) + '. ' + esc(r.n) + '</span>' +
+        '<span class="font-extrabold text-amber-200">' + r.t + '</span></div>';
+    }).join('');
+    win.classList.remove('hidden');
+    document.getElementById('winner-name').textContent = ranked[0].n;
+    document.getElementById('winner-note').textContent =
+      ranked[0].t === ranked[1].t
+        ? 'Равенство по точки → тайбрейк: сини карти'
+        : 'Гражданска победа';
+  }
+
+  document.querySelectorAll('#win-type .chip').forEach(function (c) {
+    c.addEventListener('click', function () {
+      state.winType = c.getAttribute('data-w');
+      document.querySelectorAll('#win-type .chip').forEach(function (x) {
+        x.classList.toggle('on', x === c);
+      });
+      render();
+    });
+  });
+
+  document.getElementById('btn-reset').addEventListener('click', function () {
+    if (!confirm('Нулиране?')) return;
+    var n0 = state.players[0].name, n1 = state.players[1].name;
+    state.players = [emptyP(n0), emptyP(n1)];
+    state.milZone = '0';
+    state.winType = 'civilian';
+    document.querySelectorAll('#win-type .chip').forEach(function (x) {
+      x.classList.toggle('on', x.getAttribute('data-w') === 'civilian');
+    });
+    render();
+  });
+
+  document.getElementById('btn-log').addEventListener('click', function () {
+    try {
+      var scores = {};
+      var winner;
+      if (state.winType === 'civilian') {
+        scores[state.players[0].name] = totalOf(0);
+        scores[state.players[1].name] = totalOf(1);
+        winner = totalOf(0) >= totalOf(1) ? state.players[0].name : state.players[1].name;
+      } else {
+        scores[state.players[0].name] = state.milOwner === 0 ? 1 : 0;
+        scores[state.players[1].name] = state.milOwner === 1 ? 1 : 0;
+        winner = state.players[state.milOwner].name;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({
+          type: 'bgt-log',
+          game: '7 Wonder Duel',
+          scores: scores,
+          winner: winner
+        }, '*');
+      }
+      alert('Готово за запис в тракера (ако е отворен в suite).');
+    } catch (e) {}
+  });
+
+  render();
+})();
+  </script>
+</body>
+</html>

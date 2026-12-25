@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="bg" class="dark" data-accent="beerbread" data-game="Хляб и Бира">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Хляб и Бира · Score</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../chrome.css">
+  <link rel="stylesheet" href="../suite.css">
+  <style>
+    :root { --accent: #b45309; --accent-soft: rgba(180,83,9,.18); }
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background:
+        radial-gradient(900px 480px at 12% -8%, rgba(180,83,9,.22), transparent 55%),
+        radial-gradient(700px 400px at 100% 5%, rgba(120,80,30,.14), transparent 50%),
+        #1a120a !important;
+      color: #f5e6d0; margin: 0;
+      padding-left: max(0px, env(safe-area-inset-left));
+      padding-right: max(0px, env(safe-area-inset-right));
+      padding-bottom: max(12px, env(safe-area-inset-bottom));
+    }
+    .glass {
+      background: linear-gradient(145deg, rgba(60,40,20,.8), rgba(30,20,12,.9));
+      border: 1px solid rgba(217,119,6,.2);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    }
+    .chip {
+      border: 1px solid rgba(217,119,6,.28); background: rgba(40,28,14,.75);
+      color: #edd5b0; border-radius: 999px; padding: .4rem .85rem;
+      font-size: .8rem; font-weight: 600;
+    }
+    .chip.on {
+      background: linear-gradient(135deg, #b45309, #78350f);
+      border-color: transparent; color: #fff;
+      box-shadow: 0 6px 18px rgba(180,83,9,.3);
+    }
+    .num {
+      width: 100%; background: rgba(20,12,6,.7); border: 1px solid rgba(217,119,6,.28);
+      border-radius: .75rem; color: #fff; font-weight: 700; text-align: center;
+      padding: .55rem .4rem; font-size: 1rem;
+    }
+    .num:focus { outline: none; border-color: #f59e0b; box-shadow: 0 0 0 3px rgba(180,83,9,.25); }
+    .section-label {
+      font-size: .68rem; letter-spacing: .08em; text-transform: uppercase;
+      color: #c4a070; font-weight: 700; margin-bottom: .5rem;
+    }
+    .total-pill {
+      background: linear-gradient(135deg, #b45309, #78350f);
+      box-shadow: 0 10px 28px rgba(180,83,9,.3);
+    }
+    .final-score {
+      background: linear-gradient(135deg, rgba(180,83,9,.35), rgba(120,53,15,.25));
+      border: 1px solid rgba(245,158,11,.35);
+    }
+  </style>
+</head>
+<body class="min-h-screen">
+  <div class="max-w-lg mx-auto px-3 pt-2 pb-8">
+    <div class="h-2"></div>
+    <div class="glass rounded-2xl p-4 mb-3 flex items-center gap-3">
+      <img src="../../icons/game-beerbread.jpg" alt="" class="w-14 h-14 rounded-xl object-cover shadow-lg ring-1 ring-white/10" onerror="this.style.display='none'">
+      <div class="min-w-0 flex-1">
+        <div class="text-[10px] uppercase tracking-[0.14em] text-amber-200/70 font-bold">Score companion</div>
+        <h1 class="text-xl font-extrabold text-white leading-tight">Хляб и Бира</h1>
+        <p class="text-xs text-stone-400 truncate">Beer &amp; Bread · краен резултат</p>
+      </div>
+    </div>
+
+    <div class="glass rounded-2xl p-3 mb-3 text-[12px] text-stone-400 leading-snug">
+      Събери монетите от продадени <strong class="text-amber-200">бира</strong> и <strong class="text-amber-200">хляб</strong> (+ upgrade бонуси).
+      <strong class="text-white">Финалният резултат = по-ниската от двете суми.</strong>
+      По-високият финал печели.
+    </div>
+
+    <div id="score-root" class="mb-3"></div>
+
+    <div class="glass rounded-2xl p-4 mb-3">
+      <div class="section-label">Класиране</div>
+      <div id="standings" class="space-y-2"></div>
+      <div id="winner-box" class="final-score rounded-xl p-3 mt-3 text-center hidden">
+        <div class="text-[10px] uppercase tracking-widest text-amber-200/80 font-bold">Победител</div>
+        <div class="text-lg font-extrabold text-white" id="winner-name">—</div>
+        <div class="text-xs text-stone-300 mt-0.5" id="winner-note"></div>
+      </div>
+    </div>
+
+    <div class="flex gap-2">
+      <button type="button" id="btn-reset" class="chip flex-1 justify-center text-center py-2.5">Нулирай</button>
+      <button type="button" id="btn-log" class="chip on flex-1 justify-center text-center py-2.5">Запиши в тракер</button>
+    </div>
+  </div>
+
+  <script src="../chrome.js"></script>
+  <script>
+(function () {
+  var state = {
+    windmill: 0, // who holds windmill (tiebreak: the other wins)
+    players: [emptyP('Играч 1'), emptyP('Играч 2')]
+  };
+
+  function emptyP(name) {
+    return { name: name, beer: 0, beerBonus: 0, bread: 0, breadBonus: 0 };
+  }
+
+  function beerTotal(p) { return (Number(p.beer)||0) + (Number(p.beerBonus)||0); }
+  function breadTotal(p) { return (Number(p.bread)||0) + (Number(p.breadBonus)||0); }
+  function finalScore(p) { return Math.min(beerTotal(p), breadTotal(p)); }
+  function otherScore(p) { return Math.max(beerTotal(p), breadTotal(p)); }
+
+  function clamp(v) {
+    var n = parseInt(v, 10);
+    return isNaN(n) || n < 0 ? 0 : n;
+  }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' })[c];
+    });
+  }
+
+  function bind(root) {
+    root.querySelectorAll('[data-pi]').forEach(function (inp) {
+      var pi = Number(inp.getAttribute('data-pi'));
+      var kind = inp.getAttribute('data-kind');
+      var key = inp.getAttribute('data-key');
+      if (kind !== 'name') {
+        inp.addEventListener('focus', function () {
+          var el = this;
+          setTimeout(function () { try { el.select(); } catch (e) {} }, 0);
+        });
+        inp.addEventListener('mouseup', function (e) { e.preventDefault(); });
+        inp.addEventListener('blur', function () {
+          if (this.value === '' || this.value === null) {
+            this.value = '0';
+            state.players[pi][key] = 0;
+            update();
+          }
+        });
+      }
+      inp.addEventListener('input', function () {
+        var p = state.players[pi];
+        if (kind === 'name') p.name = inp.value.trim() || p.name;
+        else p[key] = clamp(inp.value);
+        update();
+      });
+    });
+  }
+
+  function render() {
+    var p0 = state.players[0], p1 = state.players[1];
+    function head(pi, p) {
+      return '<div class="min-w-0">' +
+        '<input type="text" class="num text-left px-2 mb-1" style="text-align:left;font-size:.85rem" maxlength="16" data-pi="' + pi + '" data-kind="name" value="' + esc(p.name) + '">' +
+        '<div class="total-pill text-white font-extrabold text-sm px-2 py-1.5 rounded-lg text-center" data-final-pi="' + pi + '">' + finalScore(p) + '</div>' +
+        '<div class="text-[10px] text-center text-stone-500 mt-0.5">финал (min)</div></div>';
+    }
+    function row(label, key0, key1, emoji) {
+      return '<div class="mb-2">' +
+        '<div class="text-[11px] font-bold text-stone-400 mb-1">' + emoji + ' ' + label + '</div>' +
+        '<div class="grid grid-cols-[1fr_auto_1fr] gap-1.5">' +
+        '<input type="number" min="0" max="200" class="num" data-pi="0" data-kind="val" data-key="' + key0 + '" value="' + (p0[key0]||0) + '" inputmode="numeric">' +
+        '<span class="text-[10px] text-stone-600 self-center">vs</span>' +
+        '<input type="number" min="0" max="200" class="num" data-pi="1" data-kind="val" data-key="' + key1 + '" value="' + (p1[key1]||0) + '" inputmode="numeric">' +
+        '</div></div>';
+    }
+    var root = document.getElementById('score-root');
+    root.innerHTML = '<div class="glass rounded-2xl p-3">' +
+      '<div class="grid grid-cols-[1fr_auto_1fr] gap-1.5 items-start mb-3">' +
+      head(0, p0) + '<div class="text-[10px] text-stone-500 pt-3 font-bold">vs</div>' + head(1, p1) +
+      '</div>' +
+      row('Бира — монети от карти', 'beer', 'beer', '🍺') +
+      row('Бира — upgrade бонус', 'beerBonus', 'beerBonus', '⬆') +
+      row('Хляб — монети от карти', 'bread', 'bread', '🍞') +
+      row('Хляб — upgrade бонус', 'breadBonus', 'breadBonus', '⬆') +
+      '<div class="section-label mt-3">Мелница (тайбрейк)</div>' +
+      '<div class="flex gap-2 mb-1">' +
+      '<button type="button" class="chip flex-1 text-center' + (state.windmill===0?' on':'') + '" data-wm="0">Мелница: ' + esc(p0.name) + '</button>' +
+      '<button type="button" class="chip flex-1 text-center' + (state.windmill===1?' on':'') + '" data-wm="1">Мелница: ' + esc(p1.name) + '</button>' +
+      '</div>' +
+      '<p class="text-[11px] text-stone-500">При пълен равен резултат печели този <em>без</em> мелницата.</p>' +
+      '</div>';
+
+    bind(root);
+    root.querySelectorAll('[data-wm]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        state.windmill = Number(b.getAttribute('data-wm'));
+        update();
+        // restyle chips
+        root.querySelectorAll('[data-wm]').forEach(function (x) {
+          x.classList.toggle('on', Number(x.getAttribute('data-wm')) === state.windmill);
+        });
+      });
+    });
+    update();
+  }
+
+  function ranked() {
+    return [0, 1].map(function (i) {
+      var p = state.players[i];
+      return {
+        i: i, name: p.name,
+        final: finalScore(p),
+        other: otherScore(p),
+        beer: beerTotal(p),
+        bread: breadTotal(p)
+      };
+    }).sort(function (a, b) {
+      if (b.final !== a.final) return b.final - a.final;
+      if (b.other !== a.other) return b.other - a.other;
+      // no windmill wins
+      if (a.i === state.windmill) return 1;
+      if (b.i === state.windmill) return -1;
+      return 0;
+    });
+  }
+
+  function update() {
+    var root = document.getElementById('score-root');
+    state.players.forEach(function (p, i) {
+      var el = root.querySelector('[data-final-pi="' + i + '"]');
+      if (el) el.textContent = finalScore(p);
+    });
+    var r = ranked();
+    var box = document.getElementById('standings');
+    box.innerHTML = r.map(function (x, idx) {
+      return '<div class="rounded-xl px-3 py-2 ' + (idx===0 ? 'bg-amber-600/20 border border-amber-500/30' : 'bg-black/20') + '">' +
+        '<div class="flex justify-between items-center">' +
+        '<span class="font-bold text-white">' + (idx+1) + '. ' + esc(x.name) + '</span>' +
+        '<span class="font-extrabold text-amber-200">' + x.final + '</span></div>' +
+        '<div class="text-[11px] text-stone-400 mt-0.5">🍺 ' + x.beer + ' · 🍞 ' + x.bread +
+        ' · другата: ' + x.other + '</div></div>';
+    }).join('');
+    document.getElementById('winner-box').classList.remove('hidden');
+    document.getElementById('winner-name').textContent = r[0].name;
+    var note = 'Финал = min(бира, хляб)';
+    if (r[0].final === r[1].final) {
+      if (r[0].other !== r[1].other) note = 'Тайбрейк: по-високата „друга“ категория';
+      else note = 'Тайбрейк: без мелницата';
+    }
+    document.getElementById('winner-note').textContent = note;
+  }
+
+  document.getElementById('btn-reset').addEventListener('click', function () {
+    if (!confirm('Нулиране?')) return;
+    var n0 = state.players[0].name, n1 = state.players[1].name;
+    state.players = [emptyP(n0), emptyP(n1)];
+    render();
+  });
+
+  document.getElementById('btn-log').addEventListener('click', function () {
+    try {
+      var r = ranked();
+      var scores = {};
+      scores[state.players[0].name] = finalScore(state.players[0]);
+      scores[state.players[1].name] = finalScore(state.players[1]);
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({
+          type: 'bgt-log',
+          game: 'Хляб и Бира',
+          scores: scores,
+          winner: r[0].name
+        }, '*');
+      }
+      alert('Готово за запис в тракера (ако е отворен в suite).');
+    } catch (e) {}
+  });
+
+  render();
+})();
+  </script>
+</body>
+</html>
