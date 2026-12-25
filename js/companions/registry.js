@@ -82,6 +82,19 @@
       actions: [
         { id: 'lang', label: 'BG/EN', msg: 'toggleLang' }
       ]
+    },
+    {
+      id: 'cascadia',
+      name: 'Cascadia',
+      short: 'Score · PNW',
+      tone: 'lake',
+      accent: '#3b82a0',
+      path: './companions/cascadia/index.html',
+      games: ['Cascadia', 'Cascadia Landmarks'],
+      icon: './icons/game-cascadia.jpg',
+      actions: [
+        { id: 'score', label: 'Точки', msg: 'openScore' }
+      ]
     }
   ];
 

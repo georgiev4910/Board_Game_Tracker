@@ -34,7 +34,8 @@
       }}
     },
     spirit_island: { title: 'Spirit Island', sub: 'Companion', icon: '🏝️', accent: '#14b8a6', game: 'Spirit Island' },
-    spirit: { title: 'Spirit Island', sub: 'Companion', icon: '🏝️', accent: '#14b8a6', game: 'Spirit Island' }
+    spirit: { title: 'Spirit Island', sub: 'Companion', icon: '🏝️', accent: '#14b8a6', game: 'Spirit Island' },
+    cascadia: { title: 'Cascadia', sub: 'Score', icon: '🦌', accent: '#3b82a0', game: 'Cascadia' }
   };
 
   function pathKey() {
@@ -46,6 +47,7 @@
       if (p.indexOf('skyteam') >= 0 || p.indexOf('sky-team') >= 0) return 'skyteam';
       if (p.indexOf('castles') >= 0 || p.indexOf('burgundy') >= 0) return 'castles';
       if (p.indexOf('spirit') >= 0) return 'spirit_island';
+      if (p.indexOf('cascadia') >= 0) return 'cascadia';
     } catch (e) {}
     return '';
   }
