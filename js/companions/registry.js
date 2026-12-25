@@ -121,6 +121,19 @@
       actions: [
         { id: 'score', label: 'Точки', msg: 'openScore' }
       ]
+    },
+    {
+      id: 'ttr',
+      name: 'Ticket to Ride Europe',
+      short: 'Карта · билети',
+      tone: 'rail',
+      accent: '#b91c1c',
+      path: './companions/ttr/index.html',
+      games: ['Ticket to ride', 'Ticket to Ride', 'Ticket to Ride Europe', 'Ticket to Ride: Europe'],
+      icon: './icons/game-ttr.jpg',
+      actions: [
+        { id: 'score', label: 'Точки', msg: 'openScore' }
+      ]
     }
   ];
 
