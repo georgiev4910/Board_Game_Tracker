@@ -113,12 +113,15 @@
     if (loading) loading.classList.remove('hide');
     if (frame) {
       frame.classList.remove('is-ready');
-      const src = c.path + (c.path.indexOf('?') >= 0 ? '&' : '?') + 'embed=1&v=4-0-16';
+      const src = c.path + (c.path.indexOf('?') >= 0 ? '&' : '?') + 'embed=1&v=4-0-17';
       function markReady() {
         frame.classList.add('is-ready');
         if (loading) loading.classList.add('hide');
         try {
-          frame.contentWindow.postMessage({ type: 'bgt-parent', event: 'embed' }, '*');
+          var _plist = [];
+          try { _plist = (typeof BGT.collectKnownPlayers === 'function') ? BGT.collectKnownPlayers() : (BGT.getTableGroup() || []); } catch (e) {}
+          if (!_plist.length) { try { _plist = BGT.getTableGroup() || []; } catch (e2) {} }
+          frame.contentWindow.postMessage({ type: 'bgt-parent', event: 'embed', players: _plist }, '*');
         } catch (e) {}
       }
       frame.onload = markReady;
@@ -215,6 +218,18 @@
     document.body.classList.remove('companion-open');
     BGT._activeCompanion = null;
     BGT._companionReturnTo = null;
+    /* stash companion scores so log form can prefill */
+    try {
+      if (BGT._pendingCompanionScores) {
+        sessionStorage.setItem('bgtPendingScores', JSON.stringify({
+          game: game,
+          scores: BGT._pendingCompanionScores,
+          winner: BGT._pendingCompanionWinner || ''
+        }));
+      }
+    } catch (e) {}
+    BGT._pendingCompanionScores = null;
+    BGT._pendingCompanionWinner = null;
     if (game && typeof BGT.quickLog === 'function') BGT.quickLog(game);
     else BGT.go('log');
   };
@@ -1292,6 +1307,22 @@
         else BGT.setLogMode('pvp');
       }
       if (typeof BGT.renderLogPlayers === 'function') BGT.renderLogPlayers();
+      /* prefill scores from companion if any */
+      try {
+        var raw = sessionStorage.getItem('bgtPendingScores');
+        if (raw) {
+          var pend = JSON.parse(raw);
+          sessionStorage.removeItem('bgtPendingScores');
+          if (pend && pend.scores) {
+            Object.keys(pend.scores).forEach(function (name) {
+              var cb = document.querySelector('#logPlayers input[type=checkbox][data-player="' + name.replace(/"/g, '') + '"]');
+              if (cb) { cb.checked = true; if (typeof BGT.toggleLogPlayer === 'function') BGT.toggleLogPlayer(cb); }
+              var inp = document.querySelector('#logPlayers input[data-score-for="' + name.replace(/"/g, '') + '"]');
+              if (inp) { inp.disabled = false; inp.value = pend.scores[name]; }
+            });
+          }
+        }
+      } catch (e) {}
     }, 80);
   };
 
@@ -2713,6 +2744,10 @@
       if (d.game) BGT._activeCompanionGame = d.game;
       else if (BGT._activeCompanion && BGT._activeCompanion.games && BGT._activeCompanion.games[0]) {
         BGT._activeCompanionGame = BGT._activeCompanion.games[0];
+      }
+      if (d.scores && typeof d.scores === 'object') {
+        BGT._pendingCompanionScores = d.scores;
+        BGT._pendingCompanionWinner = d.winner || '';
       }
       BGT.logFromCompanion();
     }
