@@ -113,7 +113,7 @@
     if (loading) loading.classList.remove('hide');
     if (frame) {
       frame.classList.remove('is-ready');
-      const src = c.path + (c.path.indexOf('?') >= 0 ? '&' : '?') + 'embed=1&v=4-0-13';
+      const src = c.path + (c.path.indexOf('?') >= 0 ? '&' : '?') + 'embed=1&v=4-0-15';
       function markReady() {
         frame.classList.add('is-ready');
         if (loading) loading.classList.add('hide');

@@ -55,6 +55,7 @@
       background: #e8dcc0;
       border: 3px solid #8b6914;
       box-shadow: inset 0 0 0 2px #c4a35a, 0 8px 24px rgba(0,0,0,.35);
+      min-height: 200px;
     }
     .map-wrap svg { display: block; width: 100%; height: auto; }
     .city-dot { stroke: #4a3728; stroke-width: 1.2; }
@@ -63,7 +64,7 @@
       font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
       pointer-events: none;
     }
-    .base-track { fill: none; stroke: #9a7b4f; stroke-width: 1.6; stroke-linecap: round; opacity: .55; }
+    .base-track { fill: none; stroke: #8a7348; stroke-width: 1.35; stroke-linecap: round; opacity: .4; stroke-dasharray: 4 3; }
     .route-line { fill: none; stroke-linecap: round; stroke-linejoin: round; }
     .ticket {
       display: flex; align-items: center; gap: .5rem;
@@ -147,78 +148,79 @@
         <button type="button" class="switch on" id="map-toggle" aria-label="Покажи карта"></button>
       </div>
       <div class="map-wrap" id="map-wrap">
-        <svg id="euro-map" viewBox="0 0 1000 640" xmlns="http://www.w3.org/2000/svg">
+        <svg id="euro-map" viewBox="0 0 1000 620" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <linearGradient id="boardBg" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#f0e6c8"/>
-              <stop offset="100%" stop-color="#e2d4a8"/>
+              <stop offset="0%" stop-color="#f3e9c9"/>
+              <stop offset="100%" stop-color="#e6d7a8"/>
             </linearGradient>
-            <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#6a9bb8"/>
-              <stop offset="100%" stop-color="#4d7f9e"/>
+            <linearGradient id="sea" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#5b8fb0"/>
+              <stop offset="100%" stop-color="#3d6f91"/>
             </linearGradient>
-            <linearGradient id="land" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#d4c896"/>
-              <stop offset="100%" stop-color="#b8a86a"/>
+            <linearGradient id="land" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#d9c98a"/>
+              <stop offset="100%" stop-color="#c4b06e"/>
             </linearGradient>
           </defs>
-          <!-- board parchment -->
-          <rect width="1000" height="640" fill="url(#boardBg)"/>
-          <!-- outer score-track style frame -->
-          <rect x="12" y="12" width="976" height="616" fill="none" stroke="#8b6914" stroke-width="4" rx="6"/>
-          <rect x="20" y="20" width="960" height="600" fill="none" stroke="#c4a35a" stroke-width="1.5" rx="4"/>
+          <!-- parchment board -->
+          <rect width="1000" height="620" fill="url(#boardBg)"/>
+          <rect x="10" y="10" width="980" height="600" fill="url(#sea)" rx="4"/>
+          <rect x="10" y="10" width="980" height="600" fill="none" stroke="#8b6914" stroke-width="5" rx="4"/>
+          <rect x="16" y="16" width="968" height="588" fill="none" stroke="#c4a35a" stroke-width="1.5" rx="3"/>
 
-          <!-- SEA regions -->
-          <rect x="20" y="20" width="960" height="600" fill="url(#sea)" rx="4"/>
+          <!-- Continuous Europe landmass (board-like simplified geography) -->
+          <path id="europe-land" fill="url(#land)" stroke="#6b5a38" stroke-width="1.5"
+            d="M110,470
+               C100,500 120,525 150,520
+               C175,515 195,490 205,460
+               C215,435 235,420 260,415
+               C280,410 300,395 305,370
+               C310,345 295,320 275,310
+               C250,300 230,285 225,260
+               C220,240 240,230 265,235
+               C290,240 310,230 325,215
+               C340,200 360,195 385,205
+               C405,215 420,230 435,235
+               C455,240 475,230 495,220
+               C520,210 550,205 580,215
+               C605,225 625,245 645,255
+               C670,265 700,260 725,275
+               C745,290 755,320 750,350
+               C745,380 725,400 700,415
+               C680,425 660,435 645,455
+               C630,475 615,500 590,515
+               C565,530 535,535 510,520
+               C490,505 480,480 465,490
+               C450,505 435,530 415,540
+               C400,545 390,530 388,505
+               C385,475 375,450 355,435
+               C335,420 315,430 295,445
+               C275,455 250,450 230,440
+               C210,450 180,465 150,470
+               C130,472 115,465 110,470 Z"/>
 
-          <!-- LAND: more recognizable Europe shape -->
+          <!-- British Isles -->
+          <path fill="url(#land)" stroke="#6b5a38" stroke-width="1.2"
+            d="M210,115 C225,95 250,100 258,130 C255,160 240,175 220,168 C205,155 200,130 210,115 Z"/>
+          <path fill="url(#land)" stroke="#6b5a38" stroke-width="1"
+            d="M180,145 C192,135 205,145 202,165 C190,175 175,160 180,145 Z"/>
           <!-- Scandinavia -->
-          <path fill="url(#land)" stroke="#7a6540" stroke-width="1.2"
-            d="M400,55 L430,40 L470,45 L500,70 L510,110 L495,150 L470,170 L445,165 L430,140 L415,100 L400,70 Z"/>
-          <!-- UK -->
-          <path fill="url(#land)" stroke="#7a6540" stroke-width="1.2"
-            d="M200,115 L225,95 L250,105 L255,145 L240,170 L215,165 L200,140 Z"/>
-          <!-- Ireland -->
-          <path fill="url(#land)" stroke="#7a6540" stroke-width="1"
-            d="M175,145 L190,135 L200,150 L190,170 L175,160 Z"/>
-          <!-- Iberia -->
-          <path fill="url(#land)" stroke="#7a6540" stroke-width="1.2"
-            d="M95,400 L130,380 L175,385 L200,410 L195,460 L170,500 L135,515 L105,500 L90,460 L88,420 Z"/>
-          <!-- France / Benelux / Germany core -->
-          <path fill="url(#land)" stroke="#7a6540" stroke-width="1.2"
-            d="M175,300 L200,255 L250,230 L300,220 L350,230 L380,260 L390,300 L375,340 L350,365 L310,380 L270,390 L230,375 L195,350 L175,320 Z"/>
-          <!-- Italy -->
-          <path fill="url(#land)" stroke="#7a6540" stroke-width="1.2"
-            d="M360,390 L390,385 L410,410 L425,460 L430,510 L415,530 L405,500 L395,450 L380,415 L360,400 Z"/>
+          <path fill="url(#land)" stroke="#6b5a38" stroke-width="1.2"
+            d="M405,50 C440,35 480,50 495,90 C500,125 480,155 455,160 C430,155 415,120 408,85 C405,65 400,55 405,50 Z"/>
           <!-- Sicily -->
-          <path fill="url(#land)" stroke="#7a6540" stroke-width="1"
-            d="M420,535 L445,530 L450,550 L430,555 Z"/>
-          <!-- Central / East Europe block -->
-          <path fill="url(#land)" stroke="#7a6540" stroke-width="1.2"
-            d="M380,250 L430,230 L500,220 L560,230 L620,250 L680,270 L720,300 L740,350 L730,400 L700,440 L650,470 L600,490 L550,500 L500,490 L460,470 L430,440 L410,400 L400,350 L390,300 L385,270 Z"/>
-          <!-- Balkans / Greece -->
-          <path fill="url(#land)" stroke="#7a6540" stroke-width="1.2"
-            d="M480,470 L520,460 L560,470 L580,500 L560,530 L530,545 L505,525 L490,500 Z"/>
-          <!-- Anatolia strip -->
-          <path fill="url(#land)" stroke="#7a6540" stroke-width="1.2"
-            d="M600,470 L650,460 L720,470 L760,490 L750,520 L700,530 L640,520 L600,500 Z"/>
+          <path fill="url(#land)" stroke="#6b5a38" stroke-width="1"
+            d="M418,535 C435,528 450,535 445,550 C430,555 415,545 418,535 Z"/>
           <!-- Black Sea -->
-          <ellipse cx="640" cy="420" rx="58" ry="38" fill="url(#sea)"/>
-          <!-- Mediterranean gap under Italy -->
-          <ellipse cx="360" cy="520" rx="90" ry="28" fill="url(#sea)" opacity=".85"/>
-          <!-- Baltic -->
-          <ellipse cx="480" cy="200" rx="50" ry="28" fill="url(#sea)" opacity=".7"/>
-          <!-- North Sea -->
-          <ellipse cx="300" cy="200" rx="45" ry="30" fill="url(#sea)" opacity=".55"/>
+          <ellipse cx="635" cy="425" rx="50" ry="30" fill="url(#sea)"/>
+          <!-- Baltic hint -->
+          <ellipse cx="465" cy="195" rx="40" ry="20" fill="url(#sea)" opacity=".5"/>
 
-          <!-- Base railway network (muted tracks like the board) -->
           <g id="base-tracks"></g>
-          <!-- Claimed routes (player colors) -->
           <g id="route-layer"></g>
-          <!-- Cities on top -->
           <g id="city-layer"></g>
         </svg>
-      </div>
+      </div></div>
     </div>
 
     <div class="glass rounded-2xl p-3 mb-3">
@@ -275,54 +277,54 @@
 
   /* City positions tuned to land shapes above + Bulgarian labels */
   var CITIES = {
-    Edinburgh:   { x: 220, y: 125, bg: 'Единбург' },
-    London:      { x: 240, y: 200, bg: 'Лондон' },
-    Dieppe:      { x: 255, y: 265, bg: 'Диеп' },
-    Brest:       { x: 185, y: 300, bg: 'Брест' },
-    Paris:       { x: 275, y: 305, bg: 'Париж' },
-    Bruxelles:   { x: 300, y: 275, bg: 'Брюксел' },
-    Amsterdam:   { x: 310, y: 245, bg: 'Амстердам' },
-    Essen:       { x: 345, y: 260, bg: 'Есен' },
-    Frankfurt:   { x: 360, y: 300, bg: 'Франкфурт' },
-    Munchen:     { x: 390, y: 345, bg: 'Мюнхен' },
-    Zurich:      { x: 360, y: 360, bg: 'Цюрих' },
-    Marseille:   { x: 320, y: 400, bg: 'Марсилия' },
+    Edinburgh:   { x: 230, y: 130, bg: 'Единбург' },
+    London:      { x: 245, y: 175, bg: 'Лондон' },
+    Dieppe:      { x: 260, y: 250, bg: 'Диеп' },
+    Brest:       { x: 200, y: 280, bg: 'Брест' },
+    Paris:       { x: 280, y: 295, bg: 'Париж' },
+    Bruxelles:   { x: 305, y: 265, bg: 'Брюксел' },
+    Amsterdam:   { x: 315, y: 240, bg: 'Амстердам' },
+    Essen:       { x: 350, y: 255, bg: 'Есен' },
+    Frankfurt:   { x: 360, y: 295, bg: 'Франкфурт' },
+    Munchen:     { x: 390, y: 340, bg: 'Мюнхен' },
+    Zurich:      { x: 355, y: 355, bg: 'Цюрих' },
+    Marseille:   { x: 315, y: 400, bg: 'Марсилия' },
     Barcelona:   { x: 250, y: 430, bg: 'Барселона' },
-    Madrid:      { x: 160, y: 440, bg: 'Мадрид' },
-    Lisboa:      { x: 105, y: 460, bg: 'Лисабон' },
-    Cadiz:       { x: 120, y: 505, bg: 'Кадис' },
-    Pamplona:    { x: 210, y: 400, bg: 'Памплона' },
-    Venezia:     { x: 410, y: 385, bg: 'Венеция' },
-    Roma:        { x: 420, y: 455, bg: 'Рим' },
-    Palermo:     { x: 435, y: 540, bg: 'Палермо' },
-    Brindisi:    { x: 470, y: 490, bg: 'Бриндизи' },
-    Athina:      { x: 530, y: 525, bg: 'Атина' },
-    Zagreb:      { x: 450, y: 395, bg: 'Загреб' },
-    Sarajevo:    { x: 485, y: 430, bg: 'Сараево' },
-    Sofia:       { x: 525, y: 450, bg: 'София' },
-    Bucuresti:   { x: 565, y: 425, bg: 'Букурещ' },
-    Constantinople: { x: 605, y: 470, bg: 'Константинопол' },
-    Smyrna:      { x: 610, y: 505, bg: 'Смирна' },
-    Angora:      { x: 665, y: 490, bg: 'Анкара' },
-    Erzurum:     { x: 745, y: 480, bg: 'Ерзурум' },
-    Sevastopol:  { x: 645, y: 420, bg: 'Севастопол' },
-    Sochi:       { x: 705, y: 425, bg: 'Сочи' },
-    Rostov:      { x: 710, y: 380, bg: 'Ростов' },
-    Kharkov:     { x: 670, y: 340, bg: 'Харков' },
-    Kyiv:        { x: 605, y: 320, bg: 'Киев' },
-    Smolensk:    { x: 635, y: 280, bg: 'Смоленск' },
-    Moskva:      { x: 700, y: 250, bg: 'Москва' },
-    Petrograd:   { x: 580, y: 175, bg: 'Петроград' },
-    Riga:        { x: 525, y: 200, bg: 'Рига' },
-    Wilno:       { x: 550, y: 250, bg: 'Вилно' },
-    Warszawa:    { x: 485, y: 280, bg: 'Варшава' },
-    Danzig:      { x: 455, y: 230, bg: 'Данциг' },
-    Berlin:      { x: 410, y: 270, bg: 'Берлин' },
-    Wien:        { x: 440, y: 350, bg: 'Виена' },
-    Budapest:    { x: 470, y: 365, bg: 'Будапеща' },
-    Kobenhavn:   { x: 390, y: 205, bg: 'Копенхаген' },
-    Stockholm:   { x: 445, y: 130, bg: 'Стокхолм' }
-  };
+    Madrid:      { x: 165, y: 445, bg: 'Мадрид' },
+    Lisboa:      { x: 110, y: 470, bg: 'Лисабон' },
+    Cadiz:       { x: 125, y: 505, bg: 'Кадис' },
+    Pamplona:    { x: 215, y: 400, bg: 'Памплона' },
+    Venezia:     { x: 405, y: 380, bg: 'Венеция' },
+    Roma:        { x: 415, y: 450, bg: 'Рим' },
+    Palermo:     { x: 430, y: 540, bg: 'Палермо' },
+    Brindisi:    { x: 460, y: 485, bg: 'Бриндизи' },
+    Athina:      { x: 525, y: 520, bg: 'Атина' },
+    Zagreb:      { x: 445, y: 390, bg: 'Загреб' },
+    Sarajevo:    { x: 480, y: 430, bg: 'Сараево' },
+    Sofia:       { x: 520, y: 450, bg: 'София' },
+    Bucuresti:   { x: 560, y: 425, bg: 'Букурещ' },
+    Constantinople: { x: 600, y: 475, bg: 'Константинопол' },
+    Smyrna:      { x: 605, y: 510, bg: 'Смирна' },
+    Angora:      { x: 660, y: 495, bg: 'Анкара' },
+    Erzurum:     { x: 735, y: 480, bg: 'Ерзурум' },
+    Sevastopol:  { x: 640, y: 425, bg: 'Севастопол' },
+    Sochi:       { x: 700, y: 420, bg: 'Сочи' },
+    Rostov:      { x: 705, y: 375, bg: 'Ростов' },
+    Kharkov:     { x: 665, y: 335, bg: 'Харков' },
+    Kyiv:        { x: 600, y: 315, bg: 'Киев' },
+    Smolensk:    { x: 630, y: 275, bg: 'Смоленск' },
+    Moskva:      { x: 695, y: 250, bg: 'Москва' },
+    Petrograd:   { x: 575, y: 175, bg: 'Петроград' },
+    Riga:        { x: 520, y: 200, bg: 'Рига' },
+    Wilno:       { x: 545, y: 250, bg: 'Вилно' },
+    Warszawa:    { x: 480, y: 275, bg: 'Варшава' },
+    Danzig:      { x: 450, y: 225, bg: 'Данциг' },
+    Berlin:      { x: 410, y: 265, bg: 'Берлин' },
+    Wien:        { x: 435, y: 345, bg: 'Виена' },
+    Budapest:    { x: 465, y: 360, bg: 'Будапеща' },
+    Kobenhavn:   { x: 390, y: 200, bg: 'Копенхаген' },
+    Stockholm:   { x: 450, y: 120, bg: 'Стокхолм' }
+    };
 
   /* Adjacent pairs for base track network (board-like web) */
   var BASE_EDGES = [
