@@ -51,18 +51,19 @@
       box-shadow: 0 8px 24px rgba(185,28,28,.3);
     }
     .map-wrap {
-      position: relative; border-radius: 1rem; overflow: hidden;
-      background: #c4b48a;
-      border: 2px solid rgba(120,90,40,.45);
-      box-shadow: inset 0 0 40px rgba(80,50,20,.15);
+      position: relative; border-radius: .9rem; overflow: hidden;
+      background: #e8dcc0;
+      border: 3px solid #8b6914;
+      box-shadow: inset 0 0 0 2px #c4a35a, 0 8px 24px rgba(0,0,0,.35);
     }
     .map-wrap svg { display: block; width: 100%; height: auto; }
-    .city-dot { stroke: #5c4030; stroke-width: 1.4; }
+    .city-dot { stroke: #4a3728; stroke-width: 1.2; }
     .city-label {
-      fill: #3d2e1e; font-size: 8.5px; font-weight: 700;
+      fill: #3a2a1a; font-size: 7.5px; font-weight: 700;
       font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
       pointer-events: none;
     }
+    .base-track { fill: none; stroke: #9a7b4f; stroke-width: 1.6; stroke-linecap: round; opacity: .55; }
     .route-line { fill: none; stroke-linecap: round; stroke-linejoin: round; }
     .ticket {
       display: flex; align-items: center; gap: .5rem;
@@ -93,6 +94,22 @@
       border: 1px solid rgba(201,162,90,.2); background: rgba(0,0,0,.2);
       margin-bottom: .5rem;
     }
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: .75rem; margin-bottom: .75rem;
+    }
+    .switch {
+      position: relative; width: 44px; height: 26px; flex-shrink: 0;
+      background: rgba(0,0,0,.35); border-radius: 999px; border: 1px solid rgba(201,162,90,.3);
+      cursor: pointer; transition: .2s;
+    }
+    .switch.on { background: #b91c1c; border-color: transparent; }
+    .switch::after {
+      content: ''; position: absolute; top: 3px; left: 3px;
+      width: 18px; height: 18px; border-radius: 50%; background: #fff;
+      transition: .2s; box-shadow: 0 1px 4px rgba(0,0,0,.3);
+    }
+    .switch.on::after { left: 21px; }
   </style>
 </head>
 <body class="min-h-screen">
@@ -108,7 +125,6 @@
       <div id="grand-total" class="total-pill text-white font-extrabold text-lg px-3 py-2 rounded-xl min-w-[3.5rem] text-center">0</div>
     </div>
 
-    <!-- Setup: players + colors -->
     <div class="glass rounded-2xl p-4 mb-3">
       <div class="section-label">Колко играчи</div>
       <div class="flex gap-2 mb-4" id="player-count">
@@ -121,48 +137,90 @@
       <div id="player-setup"></div>
     </div>
 
-    <!-- Map -->
-    <div class="map-wrap mb-3 relative">
-      <svg id="euro-map" viewBox="0 0 1000 620" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#7ba3c4"/>
-            <stop offset="100%" stop-color="#5a87a8"/>
-          </linearGradient>
-          <linearGradient id="land" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#e8d9b0"/>
-            <stop offset="50%" stop-color="#dcc89a"/>
-            <stop offset="100%" stop-color="#c9b87e"/>
-          </linearGradient>
-          <filter id="soft"><feDropShadow dx="0" dy="1" stdDeviation="1.5" flood-opacity=".25"/></filter>
-        </defs>
-        <!-- sea -->
-        <rect width="1000" height="620" fill="url(#sea)"/>
-        <!-- British Isles -->
-        <path d="M195,140 C210,110 240,115 255,145 C250,175 230,185 210,175 C200,160 190,150 195,140 Z" fill="url(#land)" stroke="#8b7355" stroke-width="1.5"/>
-        <path d="M230,195 C245,185 265,195 270,220 C255,245 235,240 228,220 Z" fill="url(#land)" stroke="#8b7355" stroke-width="1.5"/>
-        <!-- Iberia -->
-        <path d="M80,420 C100,390 150,385 190,400 C210,430 200,480 170,510 C140,530 100,520 85,490 C70,455 65,435 80,420 Z" fill="url(#land)" stroke="#8b7355" stroke-width="1.5"/>
-        <!-- Main Europe -->
-        <path d="M175,300 C200,250 250,220 300,210 C360,190 420,185 480,195 C540,175 600,185 650,220 C700,240 740,280 760,330 C775,380 760,430 730,470 C700,510 650,540 590,545 C530,555 480,530 440,510 C400,530 350,520 310,490 C270,510 230,480 210,450 C180,430 160,390 155,350 C150,320 160,305 175,300 Z"
-          fill="url(#land)" stroke="#8b7355" stroke-width="1.8" filter="url(#soft)"/>
-        <!-- Scandinavia -->
-        <path d="M380,80 C420,50 470,55 500,90 C510,130 490,160 460,175 C430,185 400,170 390,140 C385,110 370,95 380,80 Z" fill="url(#land)" stroke="#8b7355" stroke-width="1.5"/>
-        <!-- Italy boot hint -->
-        <path d="M400,450 C415,470 425,500 430,530 C420,545 410,540 405,520 C400,490 395,465 400,450 Z" fill="url(#land)" stroke="#8b7355" stroke-width="1.2"/>
-        <!-- Black Sea indent -->
-        <ellipse cx="640" cy="430" rx="55" ry="35" fill="url(#sea)" opacity=".85"/>
-        <!-- Mediterranean -->
-        <ellipse cx="380" cy="530" rx="120" ry="40" fill="url(#sea)" opacity=".5"/>
-        <g id="route-layer"></g>
-        <g id="city-layer"></g>
-      </svg>
-      <div class="absolute bottom-1.5 left-2 right-2 text-center pointer-events-none">
-        <span class="text-[10px] bg-[#3d2e1e]/75 text-[#f3e8d8] px-2 py-0.5 rounded-full">Изпълнен билет оцветява маршрута</span>
+    <!-- Map toggle + board -->
+    <div class="glass rounded-2xl p-3 mb-3">
+      <div class="toggle-row">
+        <div>
+          <div class="text-sm font-bold text-white">Карта на Европа</div>
+          <div class="text-[11px] text-stone-400">Показва изпълнени билети като маршрути</div>
+        </div>
+        <button type="button" class="switch on" id="map-toggle" aria-label="Покажи карта"></button>
+      </div>
+      <div class="map-wrap" id="map-wrap">
+        <svg id="euro-map" viewBox="0 0 1000 640" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="boardBg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f0e6c8"/>
+              <stop offset="100%" stop-color="#e2d4a8"/>
+            </linearGradient>
+            <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#6a9bb8"/>
+              <stop offset="100%" stop-color="#4d7f9e"/>
+            </linearGradient>
+            <linearGradient id="land" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#d4c896"/>
+              <stop offset="100%" stop-color="#b8a86a"/>
+            </linearGradient>
+          </defs>
+          <!-- board parchment -->
+          <rect width="1000" height="640" fill="url(#boardBg)"/>
+          <!-- outer score-track style frame -->
+          <rect x="12" y="12" width="976" height="616" fill="none" stroke="#8b6914" stroke-width="4" rx="6"/>
+          <rect x="20" y="20" width="960" height="600" fill="none" stroke="#c4a35a" stroke-width="1.5" rx="4"/>
+
+          <!-- SEA regions -->
+          <rect x="20" y="20" width="960" height="600" fill="url(#sea)" rx="4"/>
+
+          <!-- LAND: more recognizable Europe shape -->
+          <!-- Scandinavia -->
+          <path fill="url(#land)" stroke="#7a6540" stroke-width="1.2"
+            d="M400,55 L430,40 L470,45 L500,70 L510,110 L495,150 L470,170 L445,165 L430,140 L415,100 L400,70 Z"/>
+          <!-- UK -->
+          <path fill="url(#land)" stroke="#7a6540" stroke-width="1.2"
+            d="M200,115 L225,95 L250,105 L255,145 L240,170 L215,165 L200,140 Z"/>
+          <!-- Ireland -->
+          <path fill="url(#land)" stroke="#7a6540" stroke-width="1"
+            d="M175,145 L190,135 L200,150 L190,170 L175,160 Z"/>
+          <!-- Iberia -->
+          <path fill="url(#land)" stroke="#7a6540" stroke-width="1.2"
+            d="M95,400 L130,380 L175,385 L200,410 L195,460 L170,500 L135,515 L105,500 L90,460 L88,420 Z"/>
+          <!-- France / Benelux / Germany core -->
+          <path fill="url(#land)" stroke="#7a6540" stroke-width="1.2"
+            d="M175,300 L200,255 L250,230 L300,220 L350,230 L380,260 L390,300 L375,340 L350,365 L310,380 L270,390 L230,375 L195,350 L175,320 Z"/>
+          <!-- Italy -->
+          <path fill="url(#land)" stroke="#7a6540" stroke-width="1.2"
+            d="M360,390 L390,385 L410,410 L425,460 L430,510 L415,530 L405,500 L395,450 L380,415 L360,400 Z"/>
+          <!-- Sicily -->
+          <path fill="url(#land)" stroke="#7a6540" stroke-width="1"
+            d="M420,535 L445,530 L450,550 L430,555 Z"/>
+          <!-- Central / East Europe block -->
+          <path fill="url(#land)" stroke="#7a6540" stroke-width="1.2"
+            d="M380,250 L430,230 L500,220 L560,230 L620,250 L680,270 L720,300 L740,350 L730,400 L700,440 L650,470 L600,490 L550,500 L500,490 L460,470 L430,440 L410,400 L400,350 L390,300 L385,270 Z"/>
+          <!-- Balkans / Greece -->
+          <path fill="url(#land)" stroke="#7a6540" stroke-width="1.2"
+            d="M480,470 L520,460 L560,470 L580,500 L560,530 L530,545 L505,525 L490,500 Z"/>
+          <!-- Anatolia strip -->
+          <path fill="url(#land)" stroke="#7a6540" stroke-width="1.2"
+            d="M600,470 L650,460 L720,470 L760,490 L750,520 L700,530 L640,520 L600,500 Z"/>
+          <!-- Black Sea -->
+          <ellipse cx="640" cy="420" rx="58" ry="38" fill="url(#sea)"/>
+          <!-- Mediterranean gap under Italy -->
+          <ellipse cx="360" cy="520" rx="90" ry="28" fill="url(#sea)" opacity=".85"/>
+          <!-- Baltic -->
+          <ellipse cx="480" cy="200" rx="50" ry="28" fill="url(#sea)" opacity=".7"/>
+          <!-- North Sea -->
+          <ellipse cx="300" cy="200" rx="45" ry="30" fill="url(#sea)" opacity=".55"/>
+
+          <!-- Base railway network (muted tracks like the board) -->
+          <g id="base-tracks"></g>
+          <!-- Claimed routes (player colors) -->
+          <g id="route-layer"></g>
+          <!-- Cities on top -->
+          <g id="city-layer"></g>
+        </svg>
       </div>
     </div>
 
-    <!-- Active player scoring -->
     <div class="glass rounded-2xl p-3 mb-3">
       <div class="flex gap-1 mb-3" id="player-tabs"></div>
 
@@ -205,7 +263,6 @@
   <script src="../chrome.js"></script>
   <script>
 (function () {
-  /* Official train colors */
   var PALETTE = [
     { id: 'red', hex: '#dc2626', label: 'Червен' },
     { id: 'blue', hex: '#2563eb', label: 'Син' },
@@ -216,56 +273,82 @@
   var ROUTE_PTS = { 1: 1, 2: 2, 3: 4, 4: 7, 6: 15, 8: 21 };
   var LENS = [1, 2, 3, 4, 6, 8];
 
-  /* City positions + Bulgarian labels */
+  /* City positions tuned to land shapes above + Bulgarian labels */
   var CITIES = {
-    Edinburgh:   { x: 215, y: 155, bg: 'Единбург' },
-    London:      { x: 245, y: 230, bg: 'Лондон' },
-    Dieppe:      { x: 250, y: 285, bg: 'Диеп' },
-    Brest:       { x: 175, y: 310, bg: 'Брест' },
-    Paris:       { x: 270, y: 320, bg: 'Париж' },
-    Bruxelles:   { x: 295, y: 290, bg: 'Брюксел' },
-    Amsterdam:   { x: 305, y: 255, bg: 'Амстердам' },
-    Essen:       { x: 340, y: 270, bg: 'Есен' },
-    Frankfurt:   { x: 355, y: 310, bg: 'Франкфурт' },
-    Munchen:     { x: 385, y: 355, bg: 'Мюнхен' },
-    Zurich:      { x: 355, y: 370, bg: 'Цюрих' },
-    Marseille:   { x: 315, y: 410, bg: 'Марсилия' },
-    Barcelona:   { x: 245, y: 440, bg: 'Барселона' },
-    Madrid:      { x: 165, y: 450, bg: 'Мадрид' },
-    Lisboa:      { x: 100, y: 465, bg: 'Лисабон' },
-    Cadiz:       { x: 115, y: 510, bg: 'Кадис' },
-    Pamplona:    { x: 205, y: 410, bg: 'Памплона' },
-    Venezia:     { x: 410, y: 390, bg: 'Венеция' },
-    Roma:        { x: 425, y: 455, bg: 'Рим' },
-    Palermo:     { x: 440, y: 530, bg: 'Палермо' },
-    Brindisi:    { x: 480, y: 490, bg: 'Бриндизи' },
-    Athina:      { x: 535, y: 520, bg: 'Атина' },
-    Zagreb:      { x: 455, y: 395, bg: 'Загреб' },
-    Sarajevo:    { x: 490, y: 420, bg: 'Сараево' },
-    Sofia:       { x: 535, y: 440, bg: 'София' },
-    Bucuresti:   { x: 575, y: 410, bg: 'Букурещ' },
-    Constantinople: { x: 610, y: 460, bg: 'Константинопол' },
-    Smyrna:      { x: 615, y: 500, bg: 'Смирна' },
-    Angora:      { x: 660, y: 480, bg: 'Анкара' },
-    Erzurum:     { x: 740, y: 465, bg: 'Ерзурум' },
-    Sevastopol:  { x: 650, y: 410, bg: 'Севастопол' },
-    Sochi:       { x: 710, y: 415, bg: 'Сочи' },
-    Rostov:      { x: 715, y: 370, bg: 'Ростов' },
-    Kharkov:     { x: 675, y: 330, bg: 'Харков' },
-    Kyiv:        { x: 610, y: 310, bg: 'Киев' },
-    Smolensk:    { x: 640, y: 270, bg: 'Смоленск' },
-    Moskva:      { x: 700, y: 240, bg: 'Москва' },
-    Petrograd:   { x: 590, y: 170, bg: 'Петроград' },
-    Riga:        { x: 530, y: 195, bg: 'Рига' },
-    Wilno:       { x: 555, y: 245, bg: 'Вилно' },
-    Warszawa:    { x: 490, y: 275, bg: 'Варшава' },
-    Danzig:      { x: 460, y: 225, bg: 'Данциг' },
+    Edinburgh:   { x: 220, y: 125, bg: 'Единбург' },
+    London:      { x: 240, y: 200, bg: 'Лондон' },
+    Dieppe:      { x: 255, y: 265, bg: 'Диеп' },
+    Brest:       { x: 185, y: 300, bg: 'Брест' },
+    Paris:       { x: 275, y: 305, bg: 'Париж' },
+    Bruxelles:   { x: 300, y: 275, bg: 'Брюксел' },
+    Amsterdam:   { x: 310, y: 245, bg: 'Амстердам' },
+    Essen:       { x: 345, y: 260, bg: 'Есен' },
+    Frankfurt:   { x: 360, y: 300, bg: 'Франкфурт' },
+    Munchen:     { x: 390, y: 345, bg: 'Мюнхен' },
+    Zurich:      { x: 360, y: 360, bg: 'Цюрих' },
+    Marseille:   { x: 320, y: 400, bg: 'Марсилия' },
+    Barcelona:   { x: 250, y: 430, bg: 'Барселона' },
+    Madrid:      { x: 160, y: 440, bg: 'Мадрид' },
+    Lisboa:      { x: 105, y: 460, bg: 'Лисабон' },
+    Cadiz:       { x: 120, y: 505, bg: 'Кадис' },
+    Pamplona:    { x: 210, y: 400, bg: 'Памплона' },
+    Venezia:     { x: 410, y: 385, bg: 'Венеция' },
+    Roma:        { x: 420, y: 455, bg: 'Рим' },
+    Palermo:     { x: 435, y: 540, bg: 'Палермо' },
+    Brindisi:    { x: 470, y: 490, bg: 'Бриндизи' },
+    Athina:      { x: 530, y: 525, bg: 'Атина' },
+    Zagreb:      { x: 450, y: 395, bg: 'Загреб' },
+    Sarajevo:    { x: 485, y: 430, bg: 'Сараево' },
+    Sofia:       { x: 525, y: 450, bg: 'София' },
+    Bucuresti:   { x: 565, y: 425, bg: 'Букурещ' },
+    Constantinople: { x: 605, y: 470, bg: 'Константинопол' },
+    Smyrna:      { x: 610, y: 505, bg: 'Смирна' },
+    Angora:      { x: 665, y: 490, bg: 'Анкара' },
+    Erzurum:     { x: 745, y: 480, bg: 'Ерзурум' },
+    Sevastopol:  { x: 645, y: 420, bg: 'Севастопол' },
+    Sochi:       { x: 705, y: 425, bg: 'Сочи' },
+    Rostov:      { x: 710, y: 380, bg: 'Ростов' },
+    Kharkov:     { x: 670, y: 340, bg: 'Харков' },
+    Kyiv:        { x: 605, y: 320, bg: 'Киев' },
+    Smolensk:    { x: 635, y: 280, bg: 'Смоленск' },
+    Moskva:      { x: 700, y: 250, bg: 'Москва' },
+    Petrograd:   { x: 580, y: 175, bg: 'Петроград' },
+    Riga:        { x: 525, y: 200, bg: 'Рига' },
+    Wilno:       { x: 550, y: 250, bg: 'Вилно' },
+    Warszawa:    { x: 485, y: 280, bg: 'Варшава' },
+    Danzig:      { x: 455, y: 230, bg: 'Данциг' },
     Berlin:      { x: 410, y: 270, bg: 'Берлин' },
     Wien:        { x: 440, y: 350, bg: 'Виена' },
-    Budapest:    { x: 475, y: 360, bg: 'Будапеща' },
-    Kobenhavn:   { x: 390, y: 200, bg: 'Копенхаген' },
-    Stockholm:   { x: 430, y: 140, bg: 'Стокхолм' }
+    Budapest:    { x: 470, y: 365, bg: 'Будапеща' },
+    Kobenhavn:   { x: 390, y: 205, bg: 'Копенхаген' },
+    Stockholm:   { x: 445, y: 130, bg: 'Стокхолм' }
   };
+
+  /* Adjacent pairs for base track network (board-like web) */
+  var BASE_EDGES = [
+    ['Edinburgh','London'],['London','Dieppe'],['London','Amsterdam'],
+    ['Dieppe','Paris'],['Dieppe','Bruxelles'],['Brest','Paris'],['Brest','Dieppe'],
+    ['Paris','Bruxelles'],['Paris','Frankfurt'],['Paris','Zurich'],['Paris','Marseille'],['Paris','Pamplona'],
+    ['Bruxelles','Amsterdam'],['Bruxelles','Frankfurt'],['Amsterdam','Essen'],['Essen','Frankfurt'],['Essen','Berlin'],
+    ['Frankfurt','Berlin'],['Frankfurt','Munchen'],['Frankfurt','Zurich'],
+    ['Berlin','Danzig'],['Berlin','Warszawa'],['Berlin','Wien'],['Berlin','Kobenhavn'],
+    ['Kobenhavn','Stockholm'],['Stockholm','Petrograd'],
+    ['Danzig','Riga'],['Danzig','Warszawa'],['Riga','Petrograd'],['Riga','Wilno'],
+    ['Warszawa','Wilno'],['Warszawa','Kyiv'],['Warszawa','Wien'],
+    ['Wilno','Smolensk'],['Wilno','Kyiv'],['Smolensk','Moskva'],['Smolensk','Kyiv'],['Moskva','Kharkov'],
+    ['Kyiv','Kharkov'],['Kyiv','Bucuresti'],['Kharkov','Rostov'],['Rostov','Sochi'],['Rostov','Sevastopol'],
+    ['Sochi','Erzurum'],['Sevastopol','Constantinople'],['Sevastopol','Bucuresti'],
+    ['Wien','Budapest'],['Wien','Munchen'],['Wien','Zagreb'],['Wien','Venezia'],
+    ['Munchen','Zurich'],['Munchen','Venezia'],['Zurich','Marseille'],['Zurich','Venezia'],
+    ['Marseille','Barcelona'],['Marseille','Roma'],
+    ['Barcelona','Madrid'],['Barcelona','Pamplona'],['Madrid','Lisboa'],['Madrid','Cadiz'],['Madrid','Pamplona'],['Lisboa','Cadiz'],
+    ['Venezia','Zagreb'],['Venezia','Roma'],['Roma','Brindisi'],['Roma','Palermo'],['Brindisi','Palermo'],['Brindisi','Athina'],
+    ['Zagreb','Sarajevo'],['Zagreb','Budapest'],['Sarajevo','Sofia'],['Sarajevo','Athina'],
+    ['Budapest','Bucuresti'],['Budapest','Sofia'],['Sofia','Bucuresti'],['Sofia','Constantinople'],['Sofia','Athina'],
+    ['Bucuresti','Constantinople'],['Constantinople','Smyrna'],['Constantinople','Angora'],
+    ['Smyrna','Angora'],['Angora','Erzurum'],['Athina','Smyrna'],
+    ['Petrograd','Moskva'],['Berlin','Munchen']
+  ];
 
   var TICKETS = [
     { a: 'Edinburgh', b: 'Athina', pts: 21, long: true },
@@ -317,16 +400,14 @@
     { a: 'Frankfurt', b: 'Moskva', pts: 13 }
   ];
 
-  var state = { n: 2, active: 0, filter: 'all', search: '', players: [] };
+  var state = { n: 2, active: 0, filter: 'all', search: '', mapOn: true, players: [] };
 
   function emptyPlayer(i) {
     return {
       name: 'Играч ' + (i + 1),
       colorId: PALETTE[i % PALETTE.length].id,
       routes: { 1: 0, 2: 0, 3: 0, 4: 0, 6: 0, 8: 0 },
-      stations: 3,
-      express: false,
-      tickets: {}
+      stations: 3, express: false, tickets: {}
     };
   }
   function colorHex(p) {
@@ -339,11 +420,6 @@
     while (state.players.length < state.n) state.players.push(emptyPlayer(state.players.length));
     state.players.length = state.n;
     if (state.active >= state.n) state.active = 0;
-    // unique colors if possible
-    state.players.forEach(function (p, i) {
-      if (!PALETTE.some(function (c) { return c.id === p.colorId; }))
-        p.colorId = PALETTE[i % PALETTE.length].id;
-    });
   }
   function routePts(p) {
     var s = 0;
@@ -363,21 +439,35 @@
     return routePts(p) + ticketPts(p) + (p.stations || 0) * 4 + (p.express ? 10 : 0);
   }
 
+  function line(a, b) {
+    return 'M' + a.x + ',' + a.y + ' L' + b.x + ',' + b.y;
+  }
+  function curve(a, b) {
+    var mx = (a.x + b.x) / 2;
+    var my = (a.y + b.y) / 2 - 18;
+    return 'M' + a.x + ',' + a.y + ' Q' + mx + ',' + my + ' ' + b.x + ',' + b.y;
+  }
+
+  function drawBaseTracks() {
+    var g = document.getElementById('base-tracks');
+    var html = '';
+    BASE_EDGES.forEach(function (e) {
+      var a = CITIES[e[0]], b = CITIES[e[1]];
+      if (!a || !b) return;
+      html += '<path class="base-track" d="' + line(a, b) + '"/>';
+    });
+    g.innerHTML = html;
+  }
+
   function drawCities() {
     var g = document.getElementById('city-layer');
     var html = '';
     Object.keys(CITIES).forEach(function (name) {
       var c = CITIES[name];
-      html += '<circle class="city-dot" cx="' + c.x + '" cy="' + c.y + '" r="5" fill="#f5e6c8"/>';
-      html += '<text class="city-label" x="' + (c.x + 6) + '" y="' + (c.y - 6) + '">' + c.bg + '</text>';
+      html += '<circle class="city-dot" cx="' + c.x + '" cy="' + c.y + '" r="4.5" fill="#f7efd6"/>';
+      html += '<text class="city-label" x="' + (c.x + 5) + '" y="' + (c.y - 5) + '">' + c.bg + '</text>';
     });
     g.innerHTML = html;
-  }
-
-  function curvePath(a, b) {
-    var mx = (a.x + b.x) / 2;
-    var my = (a.y + b.y) / 2 - 22;
-    return 'M' + a.x + ',' + a.y + ' Q' + mx + ',' + my + ' ' + b.x + ',' + b.y;
   }
 
   function redrawRoutes() {
@@ -388,8 +478,9 @@
         if (p.tickets[ticketId(t)] !== 'done') return;
         var ca = CITIES[t.a], cb = CITIES[t.b];
         if (!ca || !cb) return;
-        var w = t.long ? 5 : 3.5;
-        html += '<path class="route-line" d="' + curvePath(ca, cb) + '" stroke="' + colorHex(p) + '" stroke-width="' + w + '" opacity="0.9"/>';
+        var w = t.long ? 5.5 : 4;
+        html += '<path class="route-line" d="' + curve(ca, cb) + '" stroke="' + colorHex(p) +
+          '" stroke-width="' + w + '" opacity="0.92"/>';
       });
     });
     g.innerHTML = html;
@@ -416,27 +507,22 @@
       return '<div class="player-card">' +
         '<div class="flex items-center gap-2 mb-2">' +
         '<span class="w-3 h-3 rounded-full shrink-0" style="background:' + colorHex(p) + '"></span>' +
-        '<input type="text" class="num text-left px-2" style="text-align:left" maxlength="14" data-name="' + i + '" value="' + p.name.replace(/"/g, '&quot;') + '">' +
-        '</div>' +
-        '<div class="flex gap-2 items-center">' + swatches + '</div></div>';
+        '<input type="text" class="num text-left px-2" style="text-align:left" maxlength="14" data-name="' + i + '" value="' +
+        p.name.replace(/"/g, '&quot;') + '">' +
+        '</div><div class="flex gap-2 items-center">' + swatches + '</div></div>';
     }).join('');
-
     el.querySelectorAll('[data-name]').forEach(function (inp) {
       inp.addEventListener('change', function () {
         var i = Number(inp.getAttribute('data-name'));
         state.players[i].name = inp.value.trim() || ('Играч ' + (i + 1));
-        renderTabs();
-        renderStandings();
+        renderTabs(); renderStandings();
       });
     });
     el.querySelectorAll('[data-color]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         var i = Number(btn.getAttribute('data-pi'));
-        var cid = btn.getAttribute('data-color');
-        state.players[i].colorId = cid;
-        renderSetup();
-        renderTabs();
-        redrawRoutes();
+        state.players[i].colorId = btn.getAttribute('data-color');
+        renderSetup(); renderTabs(); redrawRoutes();
       });
     });
   }
@@ -465,32 +551,26 @@
         '<div class="l">' + l + '→' + ROUTE_PTS[l] + '</div></div>';
     }).join('');
     g.querySelectorAll('.len-btn').forEach(function (btn) {
-      var pressTimer;
       btn.addEventListener('click', function () {
         var l = Number(btn.getAttribute('data-l'));
         p.routes[l] = Math.min(20, (p.routes[l] || 0) + 1);
-        renderLens();
-        updateTotals();
+        renderLens(); updateTotals();
       });
       btn.addEventListener('contextmenu', function (e) {
         e.preventDefault();
         var l = Number(btn.getAttribute('data-l'));
         p.routes[l] = Math.max(0, (p.routes[l] || 0) - 1);
-        renderLens();
-        updateTotals();
+        renderLens(); updateTotals();
       });
+      var timer;
       btn.addEventListener('touchstart', function () {
-        pressTimer = setTimeout(function () {
+        timer = setTimeout(function () {
           var l = Number(btn.getAttribute('data-l'));
           p.routes[l] = Math.max(0, (p.routes[l] || 0) - 1);
-          renderLens();
-          updateTotals();
-          pressTimer = null;
+          renderLens(); updateTotals(); timer = null;
         }, 500);
       });
-      btn.addEventListener('touchend', function () {
-        if (pressTimer) clearTimeout(pressTimer);
-      });
+      btn.addEventListener('touchend', function () { if (timer) clearTimeout(timer); });
     });
   }
 
@@ -532,9 +612,7 @@
         if (!cur) p.tickets[id] = 'done';
         else if (cur === 'done') p.tickets[id] = 'fail';
         else delete p.tickets[id];
-        renderTickets();
-        redrawRoutes();
-        updateTotals();
+        renderTickets(); redrawRoutes(); updateTotals();
       });
     });
   }
@@ -542,12 +620,11 @@
   function updateTotals() {
     var all = state.players.reduce(function (s, x) { return s + totalOf(x); }, 0);
     document.getElementById('grand-total').textContent = all;
-    renderTabs();
-    renderStandings();
+    renderTabs(); renderStandings();
   }
 
   function renderStandings() {
-    var ranked = state.players.map(function (p, i) {
+    var ranked = state.players.map(function (p) {
       return { name: p.name, t: totalOf(p), color: colorHex(p) };
     }).sort(function (a, b) { return b.t - a.t; });
     document.getElementById('standings').innerHTML = ranked.map(function (r, idx) {
@@ -560,12 +637,14 @@
   }
 
   function loadCurrent() {
-    renderLens();
-    renderStations();
-    renderTickets();
-    redrawRoutes();
-    updateTotals();
+    renderLens(); renderStations(); renderTickets(); redrawRoutes(); updateTotals();
   }
+
+  document.getElementById('map-toggle').addEventListener('click', function () {
+    state.mapOn = !state.mapOn;
+    this.classList.toggle('on', state.mapOn);
+    document.getElementById('map-wrap').style.display = state.mapOn ? '' : 'none';
+  });
 
   document.querySelectorAll('#player-count .chip').forEach(function (c) {
     c.addEventListener('click', function () {
@@ -573,22 +652,18 @@
       document.querySelectorAll('#player-count .chip').forEach(function (x) {
         x.classList.toggle('on', x === c);
       });
-      ensure();
-      renderSetup();
-      loadCurrent();
+      ensure(); renderSetup(); loadCurrent();
     });
   });
   document.querySelectorAll('#stations .chip').forEach(function (c) {
     c.addEventListener('click', function () {
       state.players[state.active].stations = Number(c.getAttribute('data-s'));
-      renderStations();
-      updateTotals();
+      renderStations(); updateTotals();
     });
   });
   document.getElementById('btn-express').addEventListener('click', function () {
     state.players[state.active].express = !state.players[state.active].express;
-    renderStations();
-    updateTotals();
+    renderStations(); updateTotals();
   });
   document.querySelectorAll('[data-filter]').forEach(function (c) {
     c.addEventListener('click', function () {
@@ -600,15 +675,11 @@
     });
   });
   document.getElementById('ticket-search').addEventListener('input', function () {
-    state.search = this.value;
-    renderTickets();
+    state.search = this.value; renderTickets();
   });
   document.getElementById('btn-reset').addEventListener('click', function () {
     if (!confirm('Нулиране на всички?')) return;
-    state.players = [];
-    ensure();
-    renderSetup();
-    loadCurrent();
+    state.players = []; ensure(); renderSetup(); loadCurrent();
   });
   document.getElementById('btn-log').addEventListener('click', function () {
     try {
@@ -626,6 +697,7 @@
   });
 
   ensure();
+  drawBaseTracks();
   drawCities();
   renderSetup();
   loadCurrent();
