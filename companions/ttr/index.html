@@ -127,9 +127,22 @@
     <div class="glass rounded-2xl p-3 mb-3">
       <div class="flex gap-1 mb-3 overflow-x-auto" id="player-tabs"></div>
 
-      <!-- Routes -->
-      <div class="section-label">Маршрути по дължина <span class="normal-case tracking-normal font-medium text-stone-500">тап + · дълго −</span></div>
-      <div class="grid grid-cols-6 gap-1.5 mb-3" id="len-grid"></div>
+      <!-- Routes: mode toggle -->
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <div class="section-label mb-0">Точки от маршрути</div>
+        <div class="flex gap-1" id="route-mode">
+          <button type="button" class="chip on" data-mode="board">От борда</button>
+          <button type="button" class="chip" data-mode="detail">По дължина</button>
+        </div>
+      </div>
+      <div id="route-board-box" class="mb-3">
+        <div class="text-[11px] text-stone-400 mb-1">Маркерът на борда (само маршрути, без билети)</div>
+        <input type="number" inputmode="numeric" min="0" max="300" id="board-routes" class="num text-lg" placeholder="напр. 78" value="0">
+      </div>
+      <div id="route-detail-box" class="mb-3" style="display:none">
+        <div class="text-[11px] text-stone-400 mb-1">Брой маршрути по дължина · тап + · дълго −</div>
+        <div class="grid grid-cols-6 gap-1.5" id="len-grid"></div>
+      </div>
 
       <div class="section-label">Станции останали · European Express</div>
       <div class="flex gap-2 mb-3 items-center flex-wrap">
@@ -269,6 +282,8 @@
       name: name || ('Играч ' + (i + 1)),
       colorId: PALETTE[i % PALETTE.length].id,
       routes: { 1: 0, 2: 0, 3: 0, 4: 0, 6: 0, 8: 0 },
+      boardRoutes: 0,
+      routeMode: 'board',
       stations: 3, express: false, tickets: {}
     };
   }
@@ -294,6 +309,10 @@
   }
 
   function routePts(p) {
+    if ((p.routeMode || 'board') === 'board') {
+      var n = parseInt(p.boardRoutes, 10);
+      return isNaN(n) || n < 0 ? 0 : n;
+    }
     var s = 0;
     LENS.forEach(function (l) { s += (p.routes[l] || 0) * ROUTE_PTS[l]; });
     return s;
@@ -412,8 +431,21 @@
     });
   }
 
-  function renderLens() {
+  function renderRoutes() {
     var p = state.players[state.active];
+    var mode = p.routeMode || 'board';
+    document.querySelectorAll('#route-mode .chip').forEach(function (c) {
+      c.classList.toggle('on', c.getAttribute('data-mode') === mode);
+    });
+    document.getElementById('route-board-box').style.display = mode === 'board' ? '' : 'none';
+    document.getElementById('route-detail-box').style.display = mode === 'detail' ? '' : 'none';
+
+    if (mode === 'board') {
+      var inp = document.getElementById('board-routes');
+      inp.value = p.boardRoutes || 0;
+      return;
+    }
+
     var g = document.getElementById('len-grid');
     g.innerHTML = LENS.map(function (l) {
       return '<div class="len-btn" data-l="' + l + '">' +
@@ -424,20 +456,20 @@
       btn.addEventListener('click', function () {
         var l = Number(btn.getAttribute('data-l'));
         p.routes[l] = Math.min(20, (p.routes[l] || 0) + 1);
-        renderLens(); updateTotals();
+        renderRoutes(); updateTotals();
       });
       btn.addEventListener('contextmenu', function (e) {
         e.preventDefault();
         var l = Number(btn.getAttribute('data-l'));
         p.routes[l] = Math.max(0, (p.routes[l] || 0) - 1);
-        renderLens(); updateTotals();
+        renderRoutes(); updateTotals();
       });
       var timer;
       btn.addEventListener('touchstart', function () {
         timer = setTimeout(function () {
           var l = Number(btn.getAttribute('data-l'));
           p.routes[l] = Math.max(0, (p.routes[l] || 0) - 1);
-          renderLens(); updateTotals(); timer = null;
+          renderRoutes(); updateTotals(); timer = null;
         }, 500);
       });
       btn.addEventListener('touchend', function () { if (timer) clearTimeout(timer); });
@@ -546,7 +578,7 @@
   }
 
   function loadCurrent() {
-    renderLens();
+    renderRoutes();
     renderStations();
     renderTickets();
     updateTotals();
@@ -603,6 +635,24 @@
       renderTickets();
     });
   });
+  document.querySelectorAll('#route-mode .chip').forEach(function (c) {
+    c.addEventListener('click', function () {
+      var p = state.players[state.active];
+      p.routeMode = c.getAttribute('data-mode');
+      renderRoutes();
+      updateTotals();
+    });
+  });
+  document.getElementById('board-routes').addEventListener('input', function () {
+    var p = state.players[state.active];
+    var n = parseInt(this.value, 10);
+    p.boardRoutes = isNaN(n) || n < 0 ? 0 : n;
+    updateTotals();
+  });
+  document.getElementById('board-routes').addEventListener('focus', function () {
+    try { this.select(); } catch (e) {}
+  });
+
   document.getElementById('btn-reset').addEventListener('click', function () {
     if (!confirm('Нулиране на точките? Имената се запазват.')) return;
     var names = state.players.map(function (p) { return p.name; });
